@@ -1,6 +1,6 @@
 # Artware98
 
-A Kiro Crew app for [art98](https://github.com/StanLukuvka/98artware). It lets a Crew agent see and
+An app for Kiro Crew, the Kiro program that runs a team of agents on your PC, built on [art98](https://github.com/StanLukuvka/98artware). It lets a Crew agent see and
 drive a real Windows 98 SE desktop, keeps what the agent does as scene scripts in a git
 repository, and renders those scripts to videos.
 
@@ -13,7 +13,7 @@ view, and press Render.
 ## What you need
 
 - Kiro Crew 0.14.0 or newer, on Linux, and `git`.
-- art98, with its Windows 98 VM running on the same PC. The app does not contain art98 and never
+- art98 0.3.0 (today's `dev` branch), with its Windows 98 VM running on the same PC. The app does not contain art98 and never
   starts, stops or builds the VM: that part is yours. Or a
   [render server](docs/render-server.md), if you only want to render.
 - Optional: `ffmpeg` (GIFs, joining videos, contact sheets) and `uv`.
@@ -48,13 +48,17 @@ command for it.
 **5. Talk to the Scene director.** On the page, press **Open chat with the Scene director** and
 ask "What do you see on the desktop?".
 
+**6. Allow renders, when you want a video.** Renders are off at first, because a render runs the
+scene as Python on your PC. Turn on **Allow renders on this PC** in the Settings tab (the
+`allow_render` setting), then press **Render** on the Scene Scripts tab.
+
 [Set up Artware98](docs/setup.md) has every step in detail, and what to do when the status strip
 shows a problem.
 
 ### Installing from a local folder
 
-Install from a clean export, not from your working tree: a local install copies untracked files,
-including .lad/.
+Install from a clean export, not from your working tree: a local install copies every file in the
+folder, tracked or not, such as editor files and work notes.
 
 ```bash
 git -C /path/to/98artware-kirocrew archive HEAD --prefix=art98/ | tar -x -C /tmp
@@ -125,13 +129,15 @@ Artware98 is this app.
 | Repository | What it is |
 | --- | --- |
 | [98artware](https://github.com/StanLukuvka/98artware) | art98 itself: the library, the `art98` command, the VM and the scene docs. Start here. |
-| [98artware-server](https://github.com/StanLukuvka/98artware-server) | A render server. Send a scene file over HTTP and get an MP4 back, with no VM on your own machine. |
+| [98artware-server](https://github.com/StanLukuvka/98artware-server) | A render server. Whoever hosts it runs the VM; everyone else sends a scene file over HTTP and gets an MP4 back, with no VM of their own. |
 | **98artware-kirocrew** (this one) | Artware98, a Kiro Crew app. Agents see and drive the desktop, keep scenes in git and render them. |
 | [98artware-hermes](https://github.com/StanLukuvka/98artware-hermes) | A plugin for the Hermes agent: tools to drive the desktop and render scenes, a dashboard tab with a live view, and a scene-writing skill. |
 | [98artware-claude](https://github.com/StanLukuvka/98artware-claude) | A plugin for Claude Code with the same tools as the Hermes plugin. |
 
-The app uses the art98 in your checkout, whatever version that is. After a `git pull` there, the
-app sees the new code at the next chat session.
+The app uses the art98 in your checkout, so that checkout must be current: art98 0.3.0. The two
+plugins need an older art98 commit, so they cannot share a checkout with this app; keep a second
+clone for them. After a `git pull` in your checkout, the app sees the new code at the next chat
+session.
 
 ## Docs
 

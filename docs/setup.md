@@ -54,7 +54,7 @@ makes it with one example scene. The Scene Scripts tab shows where it is.
 
 - A take is an alternative version with its own copy to work in. `main` stays as it is until you
   press **Use this take** on the Recordings tab.
-- Earlier versions of the app kept scenes in `~/art98-scenes` or in a repository you named. The
+- Builds of the app from before 0.1.0 kept scenes in `~/art98-scenes` or in a repository you named. The
   first time the backend starts, those are imported once as takes (the main version as
   `imported-<folder>`) and the old folders are left alone. The old settings **Scenes folder** and
   **Use an existing repository** are ignored.

@@ -53,7 +53,7 @@ def test_the_readme_has_both_install_routes_and_the_two_setup_settings():
     )
     assert "kirocrew app install /tmp/art98" in README
     assert "art98_dir" in README and "vm_token" in README
-    assert "including .lad/" in " ".join(README.split())
+    assert "tracked or not" in " ".join(README.split())
 
 
 def test_the_readme_names_every_setting():

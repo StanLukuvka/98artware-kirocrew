@@ -1,10 +1,9 @@
 # Artware98 page: what to click to see each state
 
-For the owner's check. Open **Windows 98** in the Crew sidebar, in your own Crew session. Set up the app first (see [setup.md](setup.md)): set the VM
+A list for checking the page by hand. Open **Windows 98** in the Crew sidebar, in your own Crew session. Set up the app first (see [setup.md](setup.md)): set the VM
 token in the Settings tab and `art98_dir` to your art98 checkout, and start the VM yourself; some
-states need a stopped or busy VM. Nothing here was
-run in a browser while the page was written: the page's logic is tested under node with a fake
-React, so this list is the first look at the real drawing.
+states need a stopped or busy VM. The page's logic
+is tested under node with a fake React, so this list is how the real drawing is checked.
 
 ## The Artware98 page
 
