@@ -6,6 +6,52 @@ states need a stopped or busy VM. Nothing here was
 run in a browser while the page was written: the page's logic is tested under node with a fake
 React, so this list is the first look at the real drawing.
 
+## The Artware98 page
+
+Open **Windows 98** in the Crew sidebar, in your own session. The page is drawn like a Windows 98
+window and has a live view of the desktop, the VM state, the art98 version and the token state
+(never its value). Its tabs are Scene Scripts (each scene with its approval state, View source, Recordings, and a
+Render button per scene class and per section), Recordings (every video under its commit, grouped by
+take with `main` first and each take after it, with seek, View script and Try a variation), History (commits newest first with their renders, GIF previews, Revert this commit,
+Push, and Compare) and Settings (every setting, the prompts file, and a note on each gate). The same
+live view, the VM state and a Revert button also sit in a side-panel tab, "Open the Windows 98
+desktop", beside a chat.
+
+- **Live view.** With VNC (art98's `vm start` with the VNC override, or `vnc_address` set to a
+  loopback `host:port`) the view moves during a render. Status polling never asks the container
+  engine, so art98's own VNC address is found only after you press Refresh; `vnc_address` is the
+  reliable way. Without it the view takes a screenshot
+  every `live_interval_ms` and says "busy" over the last picture while a render holds the VM.
+  The reader only watches; it never sends a key or a pointer event.
+- **Render** starts at once and shows the job and its place in the VM queue.
+- **Owner only.** Render, Revert, the buttons that change versions (Revert this commit, Use this
+  take, Discard take, Push) and every Settings write need your own Crew session. An agent, or the
+  page opened through a link with `?token=`, gets a sentence saying so and nothing happens.
+- **Settings tab.** The second way to set the VM token: a password field that shows only "set" and
+  sends a value when you type one. It is write-only; nothing returns the token.
+- **Takes in Recordings.** There is no Takes tab. Recordings is grouped by take: `main` first, then
+  each take (and each Studio bot take), each with its saves (short id, message, time) and their
+  renders. A take's heading shows its saves ahead of and behind `main` and the diff stat.
+  **Compare with main** puts the first 400 lines of that take's diff (what it added since it left
+  `main`) next to its GIF. **Approve** records the digest of the take's changed scenes (and the
+  modules they import) as they are in the take, so a worker's render of exactly that text is
+  allowed. **Use this take** asks first, then puts the take's latest save into `main`: a
+  fast-forward, or one new save that joins the two when `main` has moved. The take's own copy is
+  then removed and the take stays in the list. If the two change the same lines, nothing changes
+  and the message says to make a new take from `main`. **Discard take** asks first, then removes
+  the take and its copy; recordings already made stay. These buttons are owner only.
+- **Each recording row.** **Play** and **GIF** open the "Now playing" section. **View script** shows
+  the scene's source as of that recording's commit (read with `git show`, nothing is checked out).
+  **Try a variation** opens a new, unsent chat with the Scene director, with a draft such as "Make
+  a new take from commit 1a2b3c4 (intro.py): " for you to finish. The page runs no git; the director
+  makes the take. Each Scene Scripts row has a **Recordings** link that opens Recordings for
+  that scene.
+- **Compare.** In History tick two commits and press **Compare**: their diff sits beside the GIF of
+  each.
+- **Push.** Set `remote_url` (https, ssh, `git@host:path` or an absolute path), then Push in the
+  History tab. A dialog names the remote and the version. It pushes that one version, never forced.
+  If an ssh remote asks for a key the backend does not have, push from a terminal instead.
+
 ## The window
 
 - **Title bar, status strip, toolbar.** The title bar has the name and nothing else. Under it one

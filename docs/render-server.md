@@ -44,3 +44,17 @@ ssh -L 5900:127.0.0.1:5900 <host>
 Leave it running. Then in Settings, group **The VM and art98**, set **VNC address** to
 `127.0.0.1:5900` and Save. The strip's Live item turns to "Live: VNC". Only loopback addresses are
 accepted.
+
+## What is different from a local render
+
+- No scene Python runs on this PC, so `allow_render` is not asked for. Your approval of the exact
+  script still applies to an agent's render, and says the script goes to the server's host.
+- The server takes one file. A scene that imports another file of `scenes/` is refused
+  (`remote_helpers`, naming the files), and so is a section render (`remote_section`). Put what the
+  scene needs into that one file, or render it on the local VM. The app does not merge files for you.
+- The client never follows a redirect (it would send your headers to another host), gives each
+  request 60 s and the whole render `render_timeout_s`, and never prints a header value.
+- With no art98 checkout set, there is no live desktop: the tools `art98_screenshot`, `click`,
+  `type`, `key`, `windows`, `open` and `revert` answer "The live desktop needs a local art98 VM.
+  Renders go to <host>." and the page shows the live view as not available, not as an error.
+  With an art98 checkout set and a VM running, everything except the render stays local.

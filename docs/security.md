@@ -192,3 +192,24 @@ protect, and what they do not:
 - **What is kept.** History keeps the requester's name, the template, a sha256 of the fields and no
   commit. The text of a request is not in history or in a log line; it is only in `fields.json`
   while the render runs, and the scratch folder goes afterwards.
+
+## What the gates do
+
+| Gate | Default | What it controls | To turn it on |
+| --- | --- | --- | --- |
+| `allow_render` | off | Every render on this PC. Off means `disabled` and nothing runs. A render on the render server does not need it | the Settings tab, or `kirocrew app config art98 set allow_render true` |
+| `render_approval` | `owner` | Whether an agent's render needs your approval of that exact script | `... set render_approval off` |
+| `allow_win32` | off | `art98_win32` | `... set allow_win32 true` |
+
+A render runs the scene as Python on your PC. It is not a sandbox. It starts only when
+`allow_render` is on, the scene is committed with no uncommitted edits, you approved its exact
+text (or `render_approval` is `off`), and it has its turn in the VM queue. It runs as a child
+process with a scrubbed environment (no other variable of yours) and its own process group, and
+is killed whole at `render_timeout_s`.
+
+The approval click is the Render button on the Artware98 page. Pressing it records the digest
+of that exact script (the scene and the modules it imports), then renders. After that, an agent's
+render of the same content works. Edit the script and the agent is told `not_approved` again until
+you press Render once more. With `render_approval` set to `off` there is no check: an unattended
+nightly job or Studio bot needs that, and then any script an agent saves can be rendered without
+you seeing it first. Turn it back to `owner` when you are not watching.

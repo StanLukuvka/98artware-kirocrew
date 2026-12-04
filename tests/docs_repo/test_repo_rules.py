@@ -169,6 +169,8 @@ def test_no_text_file_carries_an_attribution_line():
     offenders = []
     for path in text_files():
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if "98artware-claude" in line:
+                continue  # the README's link to the sister plugin names the product it is for
             if any(p.search(line) for p in _ATTRIBUTION):
                 offenders.append(f"{rel(path)}:{number}")
     assert offenders == []

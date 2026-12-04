@@ -1,4 +1,4 @@
-"""The README names every setting, every error code and both installs; the manual check is there."""
+"""The README and the docs pages name every setting, error code and tool."""
 
 from __future__ import annotations
 
@@ -11,7 +11,10 @@ from art98_crew import config, tools
 ROOT = Path(__file__).resolve().parents[2]
 
 
-README = (ROOT / "README.md").read_text(encoding="utf-8")
+# The README is short and links to the pages in docs/. Together they must say everything, so the
+# checks below read the README followed by every docs page.
+PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+README = "\n".join(page.read_text(encoding="utf-8") for page in PAGES)
 
 
 MANUAL = (ROOT / "docs" / "manual-check.md").read_text(encoding="utf-8")
@@ -101,7 +104,7 @@ def test_every_bot_file_and_click_label_present_is_named_in_the_readme():
 def test_the_readme_lists_the_studio_bot_the_takes_tab_and_the_compare_view():
     flat = " ".join(README.split())
     for phrase in (
-        "## The Studio bot",
+        "# The Studio bot",
         "## Takes",
         "**Use this take**",
         "**Approve**",
@@ -171,7 +174,7 @@ def test_the_request_desk_guide_has_the_seven_clicks_and_the_readme_repeats_them
 
 def test_the_readme_has_the_request_desk_reach_table_the_warning_and_every_limit_code():
     flat = " ".join(README.split())
-    section = README.split("## The Request desk", 1)[1].split("\n## ", 1)[0]
+    section = (ROOT / "docs" / "request-desk.md").read_text(encoding="utf-8")
     for surface in ("Slack channel", "Slack thread", "Discord", "Telegram", "Shared crew"):
         assert surface in section, surface
     assert "Share Slack access lets people use the bot as you" in flat
