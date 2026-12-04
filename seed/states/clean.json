@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "display": [800, 600, 16],
+  "desktop": { "fill_colour": [0, 128, 128] },
+  "windows": []
+}

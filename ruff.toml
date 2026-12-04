@@ -1,0 +1,8 @@
+line-length = 100
+target-version = "py311"
+# ruff 0.17 formats the Python blocks inside Markdown; the spec and the skills hold excerpts.
+# seed/ holds scene files for art98, which use a star import by design.
+extend-exclude = ["*.md", "seed/"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

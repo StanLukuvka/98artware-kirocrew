@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Check changed files at the end of a turn",
+      "description": "ruff on changed Python, then the whole pytest run when code, tests, skills, agents or app.json changed. A failure goes back to the agent.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "python3 .kiro/scripts/hooks.py stop" },
+      "timeout": 900
+    }
+  ]
+}

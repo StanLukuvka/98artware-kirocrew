@@ -1,0 +1,870 @@
+/* The Windows 98 look, drawn with CSS only. Every class starts with a98-; nothing here uses the host's classes or variables. */
+
+.a98,
+.a98-overlay {
+  --face: #c0c0c0;
+  --hi: #ffffff;
+  --hi2: #dfdfdf;
+  --lo: #808080;
+  --lo2: #0a0a0a;
+  --title-a: #000080;
+  --title-b: #1084d0;
+  --desk: #008080;
+  --text: #000000;
+  --disabled: #808080;
+  --font: "MS Sans Serif", Tahoma, "Microsoft Sans Serif", Arial, sans-serif;
+}
+
+.a98 {
+  box-sizing: border-box;
+  font: 11px/14px var(--font);
+  color: var(--text);
+  background: var(--face);
+  text-align: left;
+}
+
+.a98 *,
+.a98 *::before,
+.a98 *::after {
+  box-sizing: inherit;
+}
+
+/* Bevels */
+.a98-raised,
+.a98-window,
+.a98-btn,
+.a98-tab {
+  box-shadow:
+    inset -1px -1px var(--lo2),
+    inset 1px 1px var(--hi),
+    inset -2px -2px var(--lo),
+    inset 2px 2px var(--hi2);
+}
+
+.a98-sunken,
+.a98-input,
+.a98-live {
+  box-shadow:
+    inset -1px -1px var(--hi),
+    inset 1px 1px var(--lo),
+    inset -2px -2px var(--hi2),
+    inset 2px 2px var(--lo2);
+}
+
+/* Window */
+.a98-window {
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  min-width: 0;
+}
+
+.a98-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  padding: 1px 2px;
+  color: #ffffff;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+}
+
+.a98-title {
+  flex: 1;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a98-window-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 2px 2px;
+  min-height: 0;
+}
+
+/* Buttons */
+.a98-btn {
+  font: inherit;
+  color: var(--text);
+  background: var(--face);
+  border: 0;
+  min-width: 75px;
+  min-height: 23px;
+  padding: 3px 10px;
+  cursor: default;
+}
+
+.a98-btn:active:not(:disabled) {
+  box-shadow:
+    inset -1px -1px var(--hi),
+    inset 1px 1px var(--lo2),
+    inset -2px -2px var(--hi2),
+    inset 2px 2px var(--lo);
+  padding: 4px 9px 2px 11px;
+}
+
+.a98-btn:disabled {
+  color: var(--disabled);
+  text-shadow: 1px 1px 0 var(--hi);
+}
+
+.a98-btn-default {
+  outline: 1px solid var(--lo2);
+  outline-offset: 0;
+}
+
+.a98 button:focus-visible,
+.a98 input:focus-visible,
+.a98 select:focus-visible,
+.a98 textarea:focus-visible,
+.a98-overlay button:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+/* Tabs */
+.a98-tablist {
+  display: flex;
+  gap: 0;
+  padding: 0 2px;
+  position: relative;
+  z-index: 1;
+}
+
+.a98-tab {
+  font: inherit;
+  color: var(--text);
+  background: var(--face);
+  border: 0;
+  padding: 3px 12px;
+  margin-top: 2px;
+  cursor: default;
+}
+
+.a98-tab-active {
+  margin-top: 0;
+  padding-top: 5px;
+  padding-bottom: 4px;
+  margin-bottom: -2px;
+  font-weight: bold;
+}
+
+.a98-tabpanel {
+  padding: 8px;
+  background: var(--face);
+  min-height: 160px;
+  overflow: auto;
+}
+
+/* Fields */
+.a98-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+.a98-label {
+  font-weight: bold;
+}
+
+.a98-hint {
+  color: #404040;
+}
+
+.a98-input {
+  font: inherit;
+  color: var(--text);
+  background: var(--hi);
+  border: 0;
+  padding: 3px 4px;
+  min-height: 21px;
+}
+
+.a98-input:disabled {
+  color: var(--disabled);
+  background: var(--face);
+}
+
+.a98-textarea {
+  font-family: "Courier New", monospace;
+  resize: vertical;
+}
+
+/* Widths by kind of field, so no box stretches across the column without a reason */
+.a98-w-path {
+  width: 52ch;
+  max-width: 100%;
+}
+
+.a98-w-host {
+  width: 22ch;
+  max-width: 100%;
+}
+
+.a98-w-num {
+  width: 10ch;
+  max-width: 100%;
+}
+
+.a98-w-select {
+  width: auto;
+  max-width: 100%;
+}
+
+.a98-w-text {
+  width: 60ch;
+  max-width: 100%;
+}
+
+.a98-w-full {
+  width: 100%;
+}
+
+.a98-key {
+  font-weight: normal;
+  font-size: 10px;
+  color: var(--lo);
+}
+
+.a98-link {
+  font: inherit;
+  color: #0000ee;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.a98-settings {
+  max-width: 720px;
+}
+
+.a98-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The status strip: small sunken panels, each a coloured dot and words */
+.a98-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px 0;
+}
+
+.a98-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  flex: 0 1 auto;
+}
+
+.a98-strip {
+  padding: 2px 2px 0;
+}
+
+.a98-strip-compact .a98-cell {
+  padding: 1px 4px;
+}
+
+.a98-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--lo2);
+  border-radius: 50%;
+}
+
+.a98-dot-ok {
+  background: #00a000;
+}
+
+.a98-dot-busy {
+  background: #ffb000;
+}
+
+.a98-dot-bad {
+  background: #e00000;
+}
+
+.a98-dot-off {
+  background: #a0a0a0;
+}
+
+.a98-stat-bad {
+  font-weight: bold;
+}
+
+.a98-elapsed {
+  color: #404040;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables, lists and the source viewer */
+.a98-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.a98-table th {
+  text-align: left;
+  padding: 2px 6px;
+  background: var(--face);
+  box-shadow:
+    inset -1px -1px var(--lo),
+    inset 1px 1px var(--hi);
+}
+
+.a98-table td {
+  padding: 3px 6px;
+  vertical-align: top;
+  border-bottom: 1px dotted var(--lo);
+}
+
+.a98-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.a98-code {
+  font-family: "Courier New", monospace;
+  white-space: pre;
+  overflow: auto;
+  max-height: 320px;
+  padding: 4px;
+  background: var(--hi);
+}
+
+.a98-diff {
+  max-height: 420px;
+}
+
+.a98-diff-line {
+  min-height: 14px;
+}
+
+.a98-diff-add {
+  background: #d4f4d4;
+}
+
+.a98-diff-remove {
+  background: #f8d4d4;
+}
+
+.a98-diff-hunk,
+.a98-diff-meta,
+.a98-diff-notice {
+  color: #000080;
+  font-weight: bold;
+}
+
+.a98-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.a98-compare-side {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.a98-row-chosen {
+  background: #ffffe1;
+}
+
+.a98-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.a98-list li {
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--lo);
+}
+
+.a98-commit {
+  margin-bottom: 8px;
+}
+
+.a98-commit-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: baseline;
+  font-weight: bold;
+}
+
+.a98-branch-group {
+  margin-bottom: 10px;
+}
+
+.a98-branch-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 4px;
+  margin-bottom: 4px;
+  background: var(--face);
+  border-bottom: 1px solid var(--lo);
+}
+
+.a98-branch-head .a98-actions {
+  margin-left: auto;
+}
+
+.a98-branch {
+  padding: 0 4px;
+  background: #ffffe1;
+  border: 1px solid var(--lo2);
+  font-weight: normal;
+}
+
+.a98-render-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0 2px 12px;
+}
+
+.a98-thumb {
+  height: 36px;
+  image-rendering: pixelated;
+  background: #000000;
+}
+
+/* The player: a group box, centred. The box takes the media's own aspect ratio (set inline), so the
+   picture fills it with no bars; it never grows past 800 px or past the column. */
+.a98-now-playing {
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.a98-player {
+  width: 100%;
+  min-width: 0;
+}
+
+.a98-video-box {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  background: #000000;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.a98-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000000;
+}
+
+.a98-media-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  justify-content: center;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.a98-recordings .a98-group {
+  min-width: 0;
+}
+
+.a98-render-name {
+  overflow-wrap: anywhere;
+}
+
+.a98-row-meta {
+  margin-left: auto;
+  color: var(--lo);
+}
+
+.a98-row-selected,
+.a98-row-selected .a98-row-meta {
+  background: #000080;
+  color: #ffffff;
+}
+
+/* Notices carry an icon and words: colour is never the only signal */
+.a98-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background: #ffffe1;
+  border: 1px solid var(--lo2);
+}
+
+.a98-notice-error {
+  background: #ffe1e1;
+  font-weight: bold;
+}
+
+/* Live view: the box has the desktop's shape (set inline, 4:3 first) and the image fills it */
+.a98-live {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #000000;
+  overflow: hidden;
+}
+
+.a98-live-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.a98-live-empty,
+.a98-live-overlay {
+  color: #ffffff;
+  padding: 8px;
+  text-align: center;
+}
+
+.a98-live-overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.a98-live-source {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 0 4px;
+  color: #000000;
+  background: var(--face);
+  border: 1px solid var(--lo2);
+}
+
+/* The page layout. The window is at most 1400 px wide and centred; the page behind it stays Crew's own.
+   Below 900 px of window width everything stacks; above it the live view (5 parts) sits beside the tabs (7). */
+.a98-main {
+  max-width: 1400px;
+  margin: 0 auto;
+  /* A size container ignores its content for its inline size, so it needs a definite width: with auto
+     side margins in Crew's column flexbox it would shrink to 0. */
+  width: 100%;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+
+.a98-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+
+.a98-live-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+@container (min-width: 900px) {
+  .a98-page {
+    grid-template-columns: minmax(360px, 5fr) minmax(0, 7fr);
+  }
+
+  .a98-live-col {
+    position: sticky;
+    top: 0;
+  }
+}
+
+.a98-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 2px;
+}
+
+.a98-toolbar-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.a98-toolbar-end {
+  margin-left: auto;
+}
+
+.a98-wizard {
+  padding: 8px;
+  background: var(--face);
+}
+
+.a98-wizard li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.a98-panel {
+  min-width: 0;
+}
+
+.a98-live-absent {
+  color: #ffffff;
+  background: #000000;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.a98-banner-detail {
+  overflow-wrap: anywhere;
+}
+
+/* Settings: a group box like the old Windows property pages, drawn with borders only */
+.a98-group {
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--lo);
+  box-shadow: 1px 1px var(--hi);
+}
+
+.a98-group legend {
+  padding: 0 4px;
+  font-weight: bold;
+}
+
+.a98-about {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--lo);
+}
+
+.a98-about a {
+  color: inherit;
+}
+
+.a98-secret {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.a98-secret .a98-input {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.a98-check-block {
+  padding-top: 4px;
+}
+
+.a98-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.a98-restart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* The side-panel tab sits in a narrow column beside a chat: everything wraps, nothing scrolls sideways */
+.a98-sidepanel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.a98-sidepanel .a98-tablist {
+  flex-wrap: wrap;
+}
+
+.a98-sidepanel .a98-tab {
+  padding: 3px 8px;
+}
+
+.a98-sidepanel .a98-tabpanel {
+  padding: 4px;
+  min-height: 0;
+}
+
+.a98-sidepanel .a98-notice {
+  overflow-wrap: anywhere;
+}
+
+.a98-compact {
+  margin: 0;
+  padding: 0;
+}
+
+.a98-compact-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 3px 0;
+  border-bottom: 1px dotted var(--lo);
+}
+
+.a98-compact-name,
+.a98-compact-subject {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Progress: navy blocks, still under reduced motion */
+.a98-progress {
+  height: 18px;
+  padding: 2px;
+  background-color: var(--hi);
+  background-image: repeating-linear-gradient(90deg, var(--title-a) 0 8px, transparent 8px 10px);
+  background-clip: content-box;
+  background-size: 40px 100%;
+  animation: a98-march 1s steps(4) infinite;
+}
+
+@keyframes a98-march {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 40px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a98-progress {
+    animation: none;
+  }
+}
+
+/* Dialogs */
+.a98-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.a98-dialog {
+  min-width: 300px;
+  max-width: min(640px, 92vw);
+  max-height: 90vh;
+  font: 11px/14px var(--font);
+  color: var(--text);
+  background: var(--face);
+}
+
+.a98-dialog-body {
+  padding: 12px 8px;
+  overflow: auto;
+}
+
+.a98-dialog-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px 8px;
+}
+
+/* Scrollbars: face colour with a checkered track */
+.a98 ::-webkit-scrollbar,
+.a98-overlay ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+
+.a98 ::-webkit-scrollbar-track,
+.a98-overlay ::-webkit-scrollbar-track {
+  background-color: var(--hi);
+  background-image:
+    linear-gradient(45deg, var(--face) 25%, transparent 25%, transparent 75%, var(--face) 75%),
+    linear-gradient(45deg, var(--face) 25%, transparent 25%, transparent 75%, var(--face) 75%);
+  background-size: 2px 2px;
+  background-position:
+    0 0,
+    1px 1px;
+}
+
+.a98 ::-webkit-scrollbar-thumb,
+.a98-overlay ::-webkit-scrollbar-thumb {
+  background: var(--face);
+  box-shadow:
+    inset -1px -1px var(--lo2),
+    inset 1px 1px var(--hi),
+    inset -2px -2px var(--lo),
+    inset 2px 2px var(--hi2);
+}
+
+.a98 ::-webkit-scrollbar-corner {
+  background: var(--face);
+}
+
+.a98-icon {
+  flex: none;
+  vertical-align: middle;
+}
+
+.a98-help {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--lo);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.a98-docs {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+/* A collapsed part of a settings group (Limits, Advanced) */
+.a98-fold {
+  margin: 4px 0 8px;
+}
+
+.a98-fold summary {
+  cursor: default;
+  font-weight: bold;
+}

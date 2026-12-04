@@ -1,0 +1,7 @@
+[
+  {
+    "name": "Weekly hello",
+    "cron_expr": "0 9 * * 1",
+    "message": "Say hello."
+  }
+]

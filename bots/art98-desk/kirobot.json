@@ -1,0 +1,10 @@
+{
+  "format": "kirocrew.kirobot",
+  "formatVersion": 1,
+  "name": "art98-desk",
+  "description": "Answers requests for a short Windows 98 GIF from four fixed templates, one at a time. It writes no code.",
+  "skills": [],
+  "sender": {
+    "label": "98artware-kirocrew"
+  }
+}

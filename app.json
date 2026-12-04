@@ -1,0 +1,259 @@
+{
+  "name": "art98",
+  "version": "0.1.0",
+  "displayName": "Artware98",
+  "description": "Artware98 lets a Crew agent see and drive a real Windows 98 SE desktop through art98, and turns what it does into scene scripts, kept in a git repository, and videos. Scenes can render on your own VM or on a render server.",
+  "author": "StanLukuvka",
+  "license": "MIT",
+  "minKiroCrewVersion": "0.14.0",
+  "tags": [
+    "windows98",
+    "artware98",
+    "retro",
+    "video",
+    "animation",
+    "vm",
+    "git"
+  ],
+  "iconPath": "assets/icon.png",
+  "agents": [
+    "agents/art98-director.json",
+    "agents/art98-studio-worker.json",
+    "agents/art98-desk.json"
+  ],
+  "skills": [
+    "skills/art98-desktop",
+    "skills/art98-scenes",
+    "skills/art98-studio",
+    "skills/art98-setup"
+  ],
+  "mcpServers": {
+    "desk": {
+      "command": "python3",
+      "args": [
+        "mcp_server/server.py"
+      ],
+      "autoApprove": [
+        "art98_status",
+        "art98_screenshot",
+        "art98_windows",
+        "art98_media",
+        "art98_read_scene",
+        "art98_actions",
+        "art98_daily_prompt",
+        "art98_help",
+        "art98_takes",
+        "art98_diff",
+        "art98_contact_sheet"
+      ]
+    },
+    "requests": {
+      "command": "python3",
+      "args": [
+        "mcp_server/server.py",
+        "--profile",
+        "requests"
+      ],
+      "autoApprove": [
+        "art98_request_templates",
+        "art98_request_scene",
+        "art98_request_status",
+        "art98_help"
+      ]
+    }
+  },
+  "backend": {
+    "entryPoint": "backend/server.py",
+    "type": "python",
+    "port": "auto",
+    "healthCheck": "/health",
+    "signedPrincipal": true
+  },
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {
+        "route": "/apps/art98",
+        "label": "Artware98",
+        "icon": "Monitor"
+      }
+    ]
+  },
+  "contributes": {
+    "panelTabs": [
+      {
+        "id": "desktop",
+        "title": "Artware98",
+        "menuLabel": "Open Artware98",
+        "menuDescription": "Live view of the desktop, scenes and history, with Revert",
+        "icon": "Monitor",
+        "entry": "panel.mjs"
+      }
+    ],
+    "commands": [
+      {
+        "id": "talk-to-scene-director",
+        "title": "Talk to the Scene director",
+        "subtitle": "Artware98: look at the desktop and write scenes",
+        "icon": "Monitor",
+        "keywords": [
+          "artware98",
+          "art98",
+          "scene",
+          "director",
+          "windows 98"
+        ],
+        "prompt": "Hello. Look at the desktop (art98_status, then art98_screenshot) and tell me what you see.",
+        "agent": "art98-director"
+      }
+    ]
+  },
+  "permissions": {
+    "api": [
+      "/apps/art98/api"
+    ],
+    "storage": true,
+    "network": false
+  },
+  "platform": {
+    "os": [
+      "linux"
+    ]
+  },
+  "dependencies": {
+    "optionalCommands": [
+      "ffmpeg",
+      "ffprobe",
+      "uv",
+      "git"
+    ]
+  },
+  "setup": {
+    "configSchema": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "art98_dir": {
+          "type": "string",
+          "description": "The art98 checkout (the folder with core/art98).",
+          "default": ""
+        },
+        "vm_token": {
+          "type": "string",
+          "description": "The VM token; leave it empty to keep the one that is set.",
+          "writeOnly": true
+        },
+        "allow_win32": {
+          "type": "boolean",
+          "description": "Lets an agent call Win32 functions in the guest.",
+          "default": false
+        },
+        "allow_render": {
+          "type": "boolean",
+          "description": "Lets renders run on this PC, as Python and not in a sandbox.",
+          "default": false
+        },
+        "render_approval": {
+          "type": "string",
+          "description": "`owner` asks you to approve an agent's exact script; `off` skips the check.",
+          "default": "owner",
+          "enum": [
+            "owner",
+            "off"
+          ]
+        },
+        "render_target": {
+          "type": "string",
+          "description": "Where a render runs: the VM on this PC, or the render server.",
+          "default": "local",
+          "enum": [
+            "local",
+            "server"
+          ]
+        },
+        "render_server_url": {
+          "type": "string",
+          "description": "An https address (http only for localhost), with no user name or password.",
+          "default": ""
+        },
+        "render_server_headers": {
+          "type": "string",
+          "description": "One `Name: value` per line, for example Cloudflare Access.",
+          "writeOnly": true
+        },
+        "render_timeout_s": {
+          "type": "integer",
+          "description": "Render time limit in seconds.",
+          "default": 900,
+          "minimum": 60,
+          "maximum": 3600
+        },
+        "gif_quality": {
+          "type": "string",
+          "description": "GIF size and detail: small 8 fps 40 %, medium 10 fps 50 %, large 15 fps 75 %.",
+          "default": "medium",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "live_interval_ms": {
+          "type": "integer",
+          "description": "How often the screenshot live view refreshes, in ms.",
+          "default": 1000,
+          "minimum": 250,
+          "maximum": 10000
+        },
+        "vnc_address": {
+          "type": "string",
+          "description": "Loopback host:port that overrides art98's VNC.",
+          "default": ""
+        },
+        "remote_url": {
+          "type": "string",
+          "description": "Sync with a git remote: the remote the Push button sends versions to.",
+          "default": ""
+        },
+        "allow_requests": {
+          "type": "boolean",
+          "description": "Lets the Request desk render the fixed templates.",
+          "default": false
+        },
+        "request_queue_max": {
+          "type": "integer",
+          "description": "Requests waiting or running.",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 20
+        },
+        "request_per_hour": {
+          "type": "integer",
+          "description": "All requests per hour.",
+          "default": 20,
+          "minimum": 1,
+          "maximum": 200
+        },
+        "request_per_requester_hour": {
+          "type": "integer",
+          "description": "One requester per hour.",
+          "default": 4,
+          "minimum": 1,
+          "maximum": 50
+        },
+        "request_timeout_s": {
+          "type": "integer",
+          "description": "Time limit for one request render, in seconds.",
+          "default": 180,
+          "minimum": 60,
+          "maximum": 600
+        },
+        "client_dir": {
+          "type": "string",
+          "description": "Only needed when art98.toml is not in the art98 checkout.",
+          "default": ""
+        }
+      }
+    }
+  }
+}

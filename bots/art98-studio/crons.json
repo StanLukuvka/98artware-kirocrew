@@ -1,0 +1,12 @@
+[
+  {
+    "name": "Studio weekly brief",
+    "cron_expr": "0 9 * * 1",
+    "message": "Start this week's short. Pick a brief in one sentence. For a hard brief plan two takes. Then hand the first take to a writer worker as the art98-studio skill says."
+  },
+  {
+    "name": "Studio check-in",
+    "cron_expr": "0 16 * * 5",
+    "message": "Weekly check-in. Hand a worker the reviewer brief for every take of this week, then post the check-in in the format of the art98-studio skill."
+  }
+]

@@ -1,0 +1,6 @@
+.lad/
+__pycache__/
+.venv/
+node_modules/
+.pytest_cache/
+.ruff_cache/

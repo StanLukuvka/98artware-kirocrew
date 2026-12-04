@@ -1,0 +1,15 @@
+{
+  "format": "kirocrew.kirobot",
+  "formatVersion": 1,
+  "name": "tiny",
+  "description": "A small bot used to test the bot file builder.",
+  "skills": [
+    {
+      "name": "tiny-skill",
+      "source": "bundled"
+    }
+  ],
+  "sender": {
+    "label": "test"
+  }
+}

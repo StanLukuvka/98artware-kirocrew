@@ -1,0 +1,15 @@
+{
+  "format": "kirocrew.kirobot",
+  "formatVersion": 1,
+  "name": "art98-studio",
+  "description": "Writes, renders and reports one Windows 98 short a week, as alternative takes of the scenes. You press Use this take or Discard take.",
+  "skills": [
+    {
+      "name": "art98-studio",
+      "source": "bundled"
+    }
+  ],
+  "sender": {
+    "label": "98artware-kirocrew"
+  }
+}

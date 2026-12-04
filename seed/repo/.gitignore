@@ -1,0 +1,6 @@
+*.sections/
+__pycache__/
+art98-out/
+*.mp4
+*.gif
+.art98-tmp/

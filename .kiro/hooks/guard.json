@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Guard the run rules",
+      "description": "Blocks art98 up and setup, VM start and stop, docker, Crew install commands, history-changing git, and work/ or scenes-repo access.",
+      "trigger": "PreToolUse",
+      "action": { "type": "command", "command": "python3 .kiro/scripts/hooks.py guard" },
+      "timeout": 15
+    }
+  ]
+}

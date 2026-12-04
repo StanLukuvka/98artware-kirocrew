@@ -1,0 +1,5 @@
+[project]
+name = "art98"
+version = "9.9.9"
+requires-python = ">=3.11"
+dependencies = []
