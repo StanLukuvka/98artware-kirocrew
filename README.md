@@ -4,9 +4,10 @@ An app for Kiro Crew, the Kiro program that runs a team of agents on your PC, bu
 drive a real Windows 98 SE desktop, keeps what the agent does as scene scripts in a git
 repository, and renders those scripts to videos.
 
-![Notepad types a line, Paint draws and fills a heart, Minesweeper opens with one click, a Notepad is dragged by its title bar, and a message box is answered](docs/assets/hero.gif)
+![On a Windows 98 desktop, a window with the title "98artware" opens, then one with the Kiro logo, then one that says "Artware98, a Kiro Crew app"](docs/assets/title.gif)
 
-That clip is an art98 render: the kind of short the app's agents write, save and render. You ask
+The app's Scene director made that clip: it wrote the scene, saved it and rendered it, from a
+short chat that asked for a title. That is how the app works. You ask
 in a chat ("open Notepad and type hello, then save that as a scene"), watch the desktop in a live
 view, and press Render.
 
