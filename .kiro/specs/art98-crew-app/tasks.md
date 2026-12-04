@@ -2100,3 +2100,5 @@ the sprint that ships the feature.
 ## Docs pass 2
 
 - [x] Docs only: README cut to the path to a first render, with the two render paths said up front; setup, render-server, updating and manual-check fixed after two new-user walkthroughs; Status, art98 family and Development moved to `docs/project.md`, "What it will not do" to `docs/security.md`.
+
+- [x] Wording: the VM-stopped hints now say to run `art98 up` once on a new machine before `art98 vm start`.

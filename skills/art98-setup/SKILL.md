@@ -26,7 +26,7 @@ build. art98 itself is a checkout of its repository.
 | Get art98 | owner | `git clone https://github.com/StanLukuvka/98artware 98artware` |
 | Check the machine | owner or you | `uv run art98 doctor` (read-only) |
 | Install Windows, once | owner | `uv run art98 up --iso /path/to/win98se.iso` |
-| Start the VM (add the VNC override for the live view) | owner | `uv run art98 vm start` |
+| Start the VM (add the VNC override for the live view). On a new machine run `art98 up` once first (the row above) | owner | `uv run art98 vm start` |
 | Check the VM | owner or you | `uv run art98 vm status` (read-only) |
 | Point the app at it | owner | the Settings tab of the Artware98 page: **art98 checkout** |
 | Give the app the token | owner only | the Settings tab of the Artware98 page (field **VM token**); the owner copies it from their own token file |

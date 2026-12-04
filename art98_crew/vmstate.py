@@ -58,7 +58,10 @@ def describe(
     if raw == "off":
         return {
             "state": "stopped",
-            "sentence": "The VM is stopped. Start it yourself (art98 vm start).",
+            "sentence": (
+                "The VM is stopped. Start it yourself "
+                "(art98 vm start; on a new machine run art98 up once first)."
+            ),
             "holder": None,
         }
     problems = desk_status.get("problems") or []

@@ -135,7 +135,10 @@ SETTLE_S = 0.3
 OPEN_PAUSE_S = 1.0
 STATUS_TTL_S = 2.0
 _counter = itertools.count(1)
-START_HINT = "The VM is not running. The owner starts it (the art98 `vm start` command)."
+START_HINT = (
+    "The VM is not running. The owner starts it (art98 `vm start`; on a new machine "
+    "the owner runs art98 `up` once first)."
+)
 
 
 class Art98Desk:

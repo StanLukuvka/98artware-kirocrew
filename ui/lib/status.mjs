@@ -49,7 +49,7 @@ function vmItem(s, now) {
     return item("vm", "ok", "VM: running", `The VM answers.${holder} You can ask the director to act, open the live view or render.`)
   }
   if (s.vm === "stopped") {
-    return item("vm", "off", "VM: stopped", "art98 reports that the VM is not running. Start it yourself (art98 vm start), then this updates. Nothing else to check.")
+    return item("vm", "off", "VM: stopped", "art98 reports that the VM is not running. Start it yourself (art98 vm start; on a new machine run art98 up once first), then this updates. Nothing else to check.")
   }
   // Unknown: the VM did not answer, the token is wrong, or the checkout was not found.
   const reachable = Boolean(s.art98 && s.art98.version)

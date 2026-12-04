@@ -106,7 +106,7 @@ export function checklist(status) {
       id: "vm",
       required: true,
       ok: vmUp,
-      text: vmUp ? "The VM is running" : "Start the VM yourself (you run `art98 vm start`)",
+      text: vmUp ? "The VM is running" : "Start the VM yourself (you run `art98 vm start`; on a new machine run `art98 up` once first)",
     },
     {
       id: "vnc",
