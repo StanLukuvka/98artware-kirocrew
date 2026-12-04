@@ -328,7 +328,7 @@ export default function Art98Page() {
               )
             : noLiveDesktop(status)
               ? h(Sunken, { className: "a98-live-empty a98-live-absent", role: "status" }, noLiveText(status))
-              : h(LiveView, { interval: (status && status.settings && status.settings.live_interval_ms) || 1000 }),
+              : h(LiveView, { interval: (status && status.settings && status.settings.live_interval_ms) || 1000, known: (status && status.problems) || [] }),
         problem ? h(Notice, { kind: "warn" }, problem, " ", h(HelpLink, { to: problemHelp(problem) }, "How to fix")) : null,
       ),
       h("div", { className: "a98-panel" }, h(Tabs, { tabs: TABS, value: tab, onChange: openTab }, body)),

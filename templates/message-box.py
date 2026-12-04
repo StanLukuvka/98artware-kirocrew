@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from art98.anim import Backdrop, Close, Dialog, Scene
+from art98.anim import Backdrop, Close, Desktop, Dialog, Scene
 
 FIELDS = json.loads(Path(__file__).with_name("fields.json").read_text(encoding="utf-8"))
 
@@ -13,8 +13,7 @@ PRESS = {"ok": "OK", "yes-no": "Yes"}
 
 class MessageBox(Scene):
     output_fps = 24
-    desktop = "blank"
-    pointer_visible = True
+    desktop = Desktop(pointer=True)
 
     def construct(self):
         self.play(Backdrop((0, 128, 128)))

@@ -17,6 +17,7 @@ from . import (
     approvals,
     art98_api,
     captures,
+    check_record,
     config,
     gates,
     gitcmd,
@@ -99,7 +100,6 @@ class Backend:
         self._lock = threading.Lock()
         self._status: tuple[float, dict] | None = None
         self.last_started: dict[str, Any] = {}
-        self.server_check: dict[str, Any] | None = None
         self.router = Router(self.scrub)
         self.redact = Redactor(lambda: load_config().secret_values())
         self.router.mask = self.redact
@@ -180,11 +180,15 @@ class Backend:
         )
         data.update(vm=named["state"], vm_sentence=named["sentence"], vm_holder=named["holder"])
         data["requests"] = queue.requests()
-        data["server_check"] = self.server_check
+        data["server_check"] = self.last_server_check()
         data["restart_needed"] = restart_keys(self.cfg())
         data["app"] = {"version": __version__}
         data["ffmpeg"] = shutil.which("ffmpeg") is not None
         return data
+
+    def last_server_check(self) -> dict[str, Any] | None:
+        """Return the last render server check, from this run or the one before a restart."""
+        return check_record.load(self.cfg())
 
     def running_ops(self) -> list[dict]:
         """Return the revert and push jobs that are running, as `{kind, job, started}`."""

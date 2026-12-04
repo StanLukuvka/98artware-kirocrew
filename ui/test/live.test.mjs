@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { HIDDEN_DELAY, STATUS_INTERVAL, createPoller, emptyLive, isAbort, liveAlt, liveReason, liveReducer, nextFrameDelay } from "../lib/live.mjs"
+import { HIDDEN_DELAY, STATUS_INTERVAL, createPoller, emptyLive, isAbort, liveAlt, liveReason, liveReducer, nextFrameDelay, shownReason } from "../lib/live.mjs"
 
 test("the screenshot source asks every interval and VNC every 250 ms", () => {
   assert.equal(nextFrameDelay("screenshot", 1000, { ok: true }), 1000)
@@ -163,4 +163,11 @@ test("an aborted request is recognised and is not a failure", () => {
   assert.equal(isAbort(new Error("net::ERR_ABORTED")), true)
   assert.equal(isAbort({ status: 503, message: "busy" }), false)
   assert.equal(isAbort(null), false)
+})
+
+test("a reason the page already shows as a problem line is not repeated in the live box", () => {
+  const problem = "No VM token is set. Ask the owner to enter the VM token in Settings."
+  assert.equal(shownReason(problem, [problem]), "")
+  assert.equal(shownReason("busy: a render holds the VM", [problem]), "busy: a render holds the VM")
+  assert.equal(shownReason("busy", undefined), "busy")
 })

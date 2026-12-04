@@ -2036,6 +2036,10 @@ the desktop), 12 (icons: V1-2 and V5-2), 16 (V3-8), 17 (V1-2 and V3-5), 18 (V3-8
 (V3-10 and V4-8), 21 (V4-8), 22 (not checked), 23 (V2-13), 24 (V1-24), 25 (V2-3), 26 (V1-18), 27
 (every step that names a Crew button; fix the README where it differs), 28 (V4-3).
 
+### Fixes from the fresh-install test (art98 0.3.0)
+
+- [x] Skills, templates and the seed scene use `Desktop(...)`, not `desktop = "blank"` or `pointer_visible`; with render_target=server the page hides the live view and VM errors, shows a VM error once, and the last render check survives a restart (`server_check.json`, stale when the target, URL or headers change).
+
 ---
 
 ## Requirement coverage

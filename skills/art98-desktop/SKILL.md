@@ -54,7 +54,7 @@ twice more. Never loop. If it stays busy, tell the owner what holds it (the answ
 - A Yes/No box has no Cancel button and ignores the close button in its title bar. Press Yes or
   No (or the key for it).
 - The Start menu and taskbar exist on the normal desktop. Scenes that need them use
-  `desktop = "stock"`.
+  `desktop = Desktop("stock")`.
 
 ## What revert does
 

@@ -196,6 +196,8 @@ class Art98Desk:
 
     def _build_status(self) -> dict:
         cfg = self._load_config()
+        # Renders go to a server: no VM is needed, so a VM problem is not the owner's to fix.
+        server = cfg.render_target == "server"
         base: dict[str, Any] = {
             "connected": False,
             "vm": "none",
@@ -213,20 +215,23 @@ class Art98Desk:
             base["token"] = art.token_state(settings, cfg)
             settings = art.with_token(settings, cfg)
         except ToolError as error:
-            base["problems"].append(error.message)
+            if not server:
+                base["problems"].append(error.message)
             base["note"] = error.message
             return base
         except Exception as error:
             base["vm"] = "unknown"
             base["note"] = f"art98 could not be read ({type(error).__name__})."
-            base["problems"].append(base["note"])
+            if not server:
+                base["problems"].append(base["note"])
             return base
         try:
             info = art.status(settings)
         except Exception as error:
             note = redact(f"The VM status failed ({type(error).__name__}).", cfg.secret_values())
             base.update(vm="unknown", note=note)
-            base["problems"].append(note)
+            if not server:
+                base["problems"].append(note)
             return base
         running = bool(info.get("running"))
         record = activity.read()
@@ -252,12 +257,17 @@ class Art98Desk:
             base["activity"] = {k: record[k] for k in ("kind", "name", "since")}
         elif base["busy"]:
             base["activity"] = {"kind": "another client", "name": None, "since": None}
-        if not running:
-            base["problems"].append(START_HINT)
-        elif not base["ready_snapshot"]:
-            base["problems"].append("The VM has no `ready` snapshot. The owner runs `art98 up`.")
-        if base["image_stale"]:
-            base["problems"].append("The VM image is older than the code (`art98 up --rebuild`).")
+        if not server:
+            if not running:
+                base["problems"].append(START_HINT)
+            elif not base["ready_snapshot"]:
+                base["problems"].append(
+                    "The VM has no `ready` snapshot. The owner runs `art98 up`."
+                )
+            if base["image_stale"]:
+                base["problems"].append(
+                    "The VM image is older than the code (`art98 up --rebuild`)."
+                )
         return base
 
     def check_engine(self) -> dict:

@@ -122,7 +122,7 @@ def test_the_reference_names_are_all_real_animation_or_scene_names():
         match = re.match(r"\| `([A-Za-z_]+)`", line)
         if match and line.count("|") >= 4 and not line.startswith("| `construct"):
             name = match.group(1)
-            if name in {"output_fps", "desktop", "state", "pointer_visible", "strict_placement"}:
+            if name in {"output_fps", "desktop", "state", "strict_placement"}:
                 continue
             assert name in ANIM_NAMES or name in {
                 "play", "pause", "wait", "wait_until", "section", "claim", "cut", "set_state",
@@ -209,3 +209,13 @@ def test_the_studio_skill_handles_every_code_the_three_round_limit_and_the_owner
 def test_the_studio_skill_never_tells_a_worker_to_run_a_changing_git_command():
     text = STUDIO_SKILL.read_text(encoding="utf-8")
     assert not re.search(r"git (commit|add|checkout|switch|reset|rebase|merge|push|branch)\b", text)
+
+
+def test_no_skill_template_or_seed_scene_uses_art98_0_2_0_syntax():
+    files = [*SKILL_FILES, *ROOT.glob("templates/*.py"), *ROOT.glob("seed/scenes/*.py")]
+    files.append(ROOT / "skills/art98-scenes/reference.md")
+    for file in files:
+        text = file.read_text(encoding="utf-8")
+        assert not re.search(r'desktop\s*=\s*"(blank|stock)"', text), file
+        assert "pointer_visible = " not in text, file
+        assert "next_section" not in text, file

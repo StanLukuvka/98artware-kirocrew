@@ -58,6 +58,11 @@ export function liveReason(error) {
   return (error && error.message) || "The live view is not available."
 }
 
+// The reason to show in the live box: none when the page already says it as a problem line.
+export function shownReason(reason, known) {
+  return reason && (known || []).includes(reason) ? "" : reason
+}
+
 export function liveAlt(state, size) {
   const source = state.frame ? state.frame.source : state.source
   const where = size ? `${size[0]} by ${size[1]} pixels` : "size not known yet"
@@ -160,7 +165,7 @@ export function useClock(active) {
   return now
 }
 
-export function LiveView({ interval = 1000, compact = false }) {
+export function LiveView({ interval = 1000, compact = false, known = [] }) {
   const api = useApi()
   const [state, dispatch] = React.useReducer(liveReducer, emptyLive)
   const [size, setSize] = React.useState(null)
@@ -221,6 +226,7 @@ export function LiveView({ interval = 1000, compact = false }) {
   usePolling(poll, wait, true)
 
   const alt = liveAlt(state, size)
+  const reason = shownReason(state.reason, known)
   // The box takes the shape of the desktop (4:3 until the first frame says otherwise), so the image
   // fills it with no black bars.
   const style = { aspectRatio: size ? `${size[0]} / ${size[1]}` : "4 / 3" }
@@ -237,9 +243,9 @@ export function LiveView({ interval = 1000, compact = false }) {
       : h(
           "div",
           { className: state.absent ? "a98-live-empty a98-live-absent" : "a98-live-empty", role: "status" },
-          state.reason || "Waiting for the first frame",
+          reason || "Waiting for the first frame",
         ),
-    state.frame && state.reason ? h("div", { className: "a98-live-overlay", role: "status" }, state.reason) : null,
+    state.frame && reason ? h("div", { className: "a98-live-overlay", role: "status" }, reason) : null,
     state.frame ? h("span", { className: "a98-live-source" }, state.frame.source) : null,
   )
 }

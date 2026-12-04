@@ -45,6 +45,7 @@ From art98's `docs/scenes/animations.md` and `scene-api.md`. Every animation tak
 | `Picture` | `(title="Picture", *, image=None, at=None, size=None)` | Shows one BMP at 1:1 |
 | `Dialog` | `(text, title="art98", *, icon=None, buttons="ok", at=None, size=None, disabled=False)` | A real message box; `button(label)`, `answer` |
 | `Win` | `(title=None, *, class_name=None, hwnd=None, command=None, at=None, size=None)` | Any real window |
+| `Desktop` | `(preset="blank", *, icons=None, pointer=None, taskbar=None, buttons=None, quick_launch=None, tray=None, clock=None)` | The scene's `desktop` value; presets `"blank"` and `"stock"`; an off part hides the parts under it |
 | `Spot` | a place worked out when an animation begins | `pad.title_bar`, `pad.corner(DR)`, `pad.client(x, y)` |
 
 ## Scene
@@ -62,7 +63,7 @@ From art98's `docs/scenes/animations.md` and `scene-api.md`. Every animation tak
 | `claim(owner, matches, *, hint="")` | Lets a window the scene has no prop for be there for a while |
 | `cut(path=None)` | Ends the current clip and starts another |
 | `set_state(path)`, `get_state(path)` | Set the desktop from a state file, or write it as one |
-| `output_fps`, `desktop`, `state`, `pointer_visible`, `strict_placement` | Class attributes |
+| `output_fps`, `desktop`, `state`, `strict_placement` | Class attributes. `desktop` must be a `Desktop`: `Desktop()` (blank, the default), `Desktop("stock")`, `Desktop(pointer=True)`. `pointer_visible` is removed |
 
 ## Rate functions and constants
 

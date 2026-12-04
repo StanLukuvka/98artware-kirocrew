@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from art98_crew import config, settings_check
+from art98_crew import config, paths, settings_check
 from art98_crew.errors import ToolError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -363,3 +363,32 @@ def test_the_request_desk_check_says_what_it_can_do_in_one_sentence(served):
     config.update({"allow_render": False})
     assert check()["ok"] is False and "renders are off" in check()["message"]
     assert json.dumps(off).count("\n") == 0 and off["message"].count(". ") == 0
+
+
+def test_the_last_render_server_check_survives_a_restart_and_goes_stale_when_settings_change(
+    served, fake_server
+):
+    from art98_crew import check_record
+
+    config.update({"render_server_url": fake_server().url, "render_server_headers": HEADER_TEXT})
+    served.gateway.post("/settings/check", {"only": "render_server"})
+    # A restart makes a new backend: the answer must come from the data folder, not memory.
+    saved = check_record.load(config.load())
+    assert saved["ok"] is True and saved["stale"] is False
+    assert served.gateway.get("/status").json()["server_check"]["stale"] is False
+    stored = (paths.data_dir() / check_record.NAME).read_text()
+    assert CF_SECRET not in stored and CF_ID not in stored
+    config.update({"render_server_headers": "X-Other: changed"})
+    assert served.gateway.get("/status").json()["server_check"]["stale"] is True
+    config.update({"render_server_headers": HEADER_TEXT})
+    assert served.gateway.get("/status").json()["server_check"]["stale"] is False
+    config.update({"render_target": "server"})
+    assert served.gateway.get("/status").json()["server_check"]["stale"] is True
+
+
+def test_a_missing_or_damaged_check_record_is_no_record(served):
+    from art98_crew import check_record
+
+    assert check_record.load(config.load()) is None
+    (paths.data_dir() / check_record.NAME).write_text("{not json")
+    assert check_record.load(config.load()) is None

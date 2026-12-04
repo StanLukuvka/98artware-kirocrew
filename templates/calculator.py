@@ -3,15 +3,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from art98.anim import Backdrop, Close, Scene, TypeKeys, Win
+from art98.anim import Backdrop, Close, Desktop, Scene, TypeKeys, Win
 
 FIELDS = json.loads(Path(__file__).with_name("fields.json").read_text(encoding="utf-8"))
 
 
 class Calculator(Scene):
     output_fps = 24
-    desktop = "blank"
-    pointer_visible = True
+    desktop = Desktop(pointer=True)
 
     def construct(self):
         self.play(Backdrop((0, 128, 128)))

@@ -20,6 +20,7 @@ function fresh() {
   notices.length = 0
   opened.length = 0
   world.fail = {}
+  world.liveError = ""
   world.jobPolls = {}
   world.jobResults = {}
   world.jobRunning = 0
@@ -226,6 +227,7 @@ const client = {
     const path = strip(full)
     calls.push(["RAW", path])
     if (path.startsWith("/live")) {
+      if (world.liveError) throw Object.assign(new Error("503"), { status: 503, body: JSON.stringify({ error: world.liveError }) })
       return new Response(PNG, { status: 200, headers: { "X-Art98-Frame": "1", "X-Art98-Source": "screenshot" } })
     }
     return new Response(PNG, { status: 200, headers: { "Content-Length": "8" } })
@@ -1007,6 +1009,34 @@ test("with a render server and no local VM the live view says so and Revert is o
   assert.equal(root.all((n) => n.props && n.props.className === "a98-live-img").length, 0)
   assert.equal(root.button("Revert")[0].props.disabled, true)
   assert.match(root.text(), /render server \(render\.example\.org\)/)
+  root.unmount()
+})
+
+test("with the server as target and an art98 checkout set there is no live view and no VM error", async () => {
+  fresh()
+  const token = "No VM token is set. Ask the owner to enter the VM token in the Settings tab."
+  world.status.vm = "unknown"
+  world.status.token = "missing"
+  world.status.problems = []
+  world.status.target = { render: "server", host: "render.example.org", live: true }
+  const root = mount(h(Page, null))
+  await root.flush()
+  assert.match(root.text(), /Live view not available: renders go to the render server \(render\.example\.org\)/)
+  assert.equal(root.all((n) => n.props && n.props.className === "a98-live-img").length, 0)
+  assert.equal(root.all((n) => n.props && n.props.className === "a98-live").length, 0)
+  assert.equal(root.text().split(token).length - 1, 0)
+  root.unmount()
+})
+
+test("with a local VM and no token the error shows once, not in the live box and under it", async () => {
+  fresh()
+  const token = "No VM token is set. Ask the owner to enter the VM token in the Settings tab."
+  world.status.token = "file"
+  world.status.problems = [token]
+  world.liveError = token
+  const root = mount(h(Page, null))
+  await root.flush()
+  assert.equal(root.text().split(token).length - 1, 1)
   root.unmount()
 })
 

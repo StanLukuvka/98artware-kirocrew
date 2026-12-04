@@ -95,6 +95,11 @@ test("renders on a server show the host and whether the last check passed", () =
   assert.deepEqual([pick({ ok: true, at: 1 }).state, pick({ ok: true, at: 1 }).text], ["ok", "Renders: render.example.org, check passed"])
   assert.deepEqual([pick({ ok: false, at: 1 }).state, pick({ ok: false, at: 1 }).text], ["bad", "Renders: render.example.org, check failed"])
   assert.deepEqual([pick(null).state, pick(null).text], ["off", "Renders: render.example.org, not checked"])
+  const stale = by(items({ ...remote, server_check: { ok: true, at: 1, stale: true } }), "renders")
+  assert.deepEqual([stale.state, stale.text], ["off", "Renders: render.example.org, not checked"])
+  assert.match(stale.detail, /settings changed since the last check/)
+  const kept = by(items({ ...remote, server_check: { ok: true, at: 1, stale: false } }), "renders")
+  assert.equal(kept.text, "Renders: render.example.org, check passed")
   const unset = by(items({ ...remote, target: { render: "server", host: null, live: false } }), "renders")
   assert.deepEqual([unset.state, unset.text], ["bad", "Renders: server not set"])
 })
@@ -199,12 +204,12 @@ test("no request in the status adds no job item and a failed render still shows"
   assert.equal(by(items(failed), "job-render").text, "Last render failed")
 })
 
-test("with the server as target the VM and token chips are grey and say they are not needed", () => {
+test("with the server as target there is no VM or token chip, whether or not art98_dir is set", () => {
   const server = { ...ready, vm: "unknown", token: "missing", art98: { version: null }, target: { render: "server", host: "render.example.org", live: true } }
   const list = items(server)
-  assert.deepEqual([by(list, "vm").state, by(list, "vm").text], ["off", "VM: not needed"])
-  assert.deepEqual([by(list, "token").state, by(list, "token").text], ["off", "Token: not needed"])
-  assert.match(by(list, "token").detail, /not needed: renders go to the render server/)
+  assert.equal(by(list, "vm"), undefined)
+  assert.equal(by(list, "token"), undefined)
+  assert.equal(by(list, "live").text, "Live: not available")
   assert.ok(!list.some((i) => i.state === "bad"), "nothing is red")
   const local = items({ ...server, target: { render: "local", host: null, live: true } })
   assert.equal(by(local, "token").state, "bad")

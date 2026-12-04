@@ -65,7 +65,7 @@ export default function Art98Panel() {
   else if (tab === "history") body = h(PanelHistory, { down })
   else if (down) body = h("p", { className: "a98-hint" }, WAITING)
   else if (noLiveDesktop(status)) body = h(Sunken, { className: "a98-live-absent a98-live-empty", role: "status" }, noLiveText(status))
-  else body = h(LiveView, { interval, compact: true })
+  else body = h(LiveView, { interval, compact: true, known: (status && status.problems) || [] })
   return h(
     Window,
     {

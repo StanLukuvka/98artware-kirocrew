@@ -22,7 +22,7 @@ from art98.anim import *
 
 class Hello(Scene):
     output_fps = 24
-    desktop = "blank"  # black, no icons or taskbar; "stock" is the normal desktop
+    desktop = Desktop()  # black, no icons, taskbar or pointer; Desktop("stock") is the normal desktop
 
     def construct(self):
         self.play(Backdrop((120, 128, 176)))
@@ -34,10 +34,15 @@ class Hello(Scene):
         self.play(Close(pad))
 ```
 
-- Scene settings are class attributes: `output_fps` (not `fps`), `desktop` (`"blank"` or
-  `"stock"`), `state` (a state file), `pointer_visible`, `strict_placement`.
-- `desktop = "blank"` is the default: a black screen, no icons, no taskbar, the work area is the
-  whole screen. Use `"stock"` when the scene needs the Start menu, the taskbar or desktop icons.
+- Scene settings are class attributes: `output_fps` (not `fps`), `desktop` (always a `Desktop(...)`,
+  never a string), `state` (a state file), `strict_placement`. `pointer_visible` is removed.
+- `desktop = Desktop()` is the default: a black screen, no icons, no taskbar, no pointer; the work
+  area is the whole screen. Use `Desktop("stock")` when the scene needs the Start menu, the
+  taskbar, desktop icons or the pointer. `Desktop(pointer=True)` is blank with the pointer drawn,
+  and `Desktop("blank", taskbar=True, buttons=False)` writes single parts over a preset (the
+  options are `icons`, `pointer`, `taskbar`, `buttons`, `quick_launch`, `tray`, `clock`, keyword
+  only). A string (`"blank"`, `"stock"`) is refused, and so is a render of that scene. `Desktop` comes with
+  `from art98.anim import *`. Set it on the class: changing it during a run is an error.
 - `self.add(prop, id="name")` starts the program. Give an id to any window you want to find again
   or to use with sections.
 - `self.pause(s)` holds the last frame. `self.wait(s)` lets the guest run in view (a blinking
@@ -57,7 +62,7 @@ from art98.anim import *
 
 
 class Calc(Scene):
-    pointer_visible = True
+    desktop = Desktop(pointer=True)
 
     def construct(self):
         calc = Win(command="calc.exe", class_name="SciCalc", at=(240, 120))
@@ -74,7 +79,7 @@ from art98.anim import *
 
 
 class AskAndMenu(Scene):
-    pointer_visible = True
+    desktop = Desktop(pointer=True)
 
     def construct(self):
         box = Dialog("Keep this?", icon="question", buttons="yesno", at=(280, 200))
@@ -145,11 +150,11 @@ Take positions and sizes from `art98_windows` and the order from `art98_actions`
 | `open notepad.exe` | `pad = Notepad(at=(x, y), size=(w, h))` then `self.add(pad)`; take `at` and `size` from `art98_windows` |
 | `open mspaint.exe`, `winmine.exe` | `Paint(...)`, `Minesweeper(...)` |
 | another base program, such as `calc.exe` | `Win(command="calc.exe", class_name="SciCalc", at=...)` |
-| `click x y` | `self.play(Click((x, y)))`, with `pointer_visible = True` |
+| `click x y` | `self.play(Click((x, y)))`, with `desktop = Desktop(pointer=True)` to show the pointer |
 | `click ... double` or `right` | `DoubleClick((x, y))` or `RightClick((x, y))` |
 | `type "..."` into Notepad | `TypeWithCursor(pad, "...")`; elsewhere `TypeKeys("...")` |
 | `key enter alt+f4` | `Keys("enter", "alt+f4")` |
-| Start menu or taskbar clicks | needs `desktop = "stock"`; the blank desktop has neither |
+| Start menu or taskbar clicks | needs `desktop = Desktop("stock")`; the blank desktop has neither |
 | `revert` | nothing: every scene starts from the `ready` snapshot |
 
 A window that a click opens is not tracked. Wrap the click in `with self.claim(...)` and add the

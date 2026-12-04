@@ -3,7 +3,7 @@ from art98.anim import *
 
 class Hello(Scene):
     output_fps = 24
-    desktop = "blank"  # black, no icons or taskbar; "stock" is the normal desktop
+    desktop = Desktop()  # black, no icons, taskbar or pointer; Desktop("stock") is the normal desktop
 
     def construct(self):
         self.play(Backdrop((120, 128, 176)))

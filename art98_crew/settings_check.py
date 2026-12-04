@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import os
 import re
-import time
 from typing import Any
 
-from . import art98_api, gates, queue, remote, render, request_templates
+from . import art98_api, check_record, gates, queue, remote, render, request_templates
 from .config import Config
 from .errors import ToolError
 
@@ -136,7 +135,7 @@ def run(backend: Any, only: str | None = None) -> list[dict]:
         except Exception as error:  # noqa: BLE001 - a check must answer, not crash the route
             ok, message = False, f"The check failed ({type(error).__name__})."
         if name == "render_server":
-            backend.server_check = {"ok": ok, "at": time.time()}
+            check_record.save(cfg, ok)
         out.append(
             {
                 "id": name,

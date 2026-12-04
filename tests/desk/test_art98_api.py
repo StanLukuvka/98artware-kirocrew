@@ -476,3 +476,10 @@ def test_the_refresh_route_and_the_settings_check_each_ask_the_engine_once(tmp_p
     assert row["ok"] is True and engine_calls(tmp_path) == 6
     backend.status()
     assert engine_calls(tmp_path) == 6
+
+
+def test_with_the_server_as_target_a_missing_token_is_not_a_status_problem(fake_cfg):
+    local = Art98Desk(lambda: fake_cfg(vm_token="")).status()
+    assert any("No VM token" in p for p in local["problems"])
+    server = Art98Desk(lambda: fake_cfg(vm_token="", render_target="server")).status()
+    assert server["problems"] == []

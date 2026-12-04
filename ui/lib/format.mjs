@@ -36,9 +36,10 @@ export function holderLabel(activity) {
 
 const RUNNING = ["running", "rendering"]
 
-// True when renders go to a render server and there is no local VM to look at.
+// True when renders go to a render server: there is no VM to drive and no desktop to show here,
+// whether or not an art98 checkout is set.
 export function noLiveDesktop(status) {
-  return Boolean(status && status.target && status.target.live === false)
+  return Boolean(status && status.target && (status.target.live === false || status.target.render === "server"))
 }
 
 // The text the live view shows in place of a desktop when there is none.

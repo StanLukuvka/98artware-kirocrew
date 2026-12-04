@@ -143,17 +143,20 @@ def test_a_colour_table_holds_only_multiples_of_eight(template_id):
 
 
 @pytest.mark.parametrize("template_id", IDS)
-def test_a_template_has_one_scene_class_with_a_blank_desktop(template_id):
+def test_a_template_has_one_scene_class_with_a_desktop_object_and_no_retired_setting(template_id):
     classes = [n for n in tree(template_id).body if isinstance(n, ast.ClassDef)]
     assert len(classes) == 1
     assigned = {
-        t.id: ast.literal_eval(n.value)
+        t.id: n.value
         for n in classes[0].body
         if isinstance(n, ast.Assign)
         for t in n.targets
         if isinstance(t, ast.Name)
     }
-    assert assigned["desktop"] == "blank" and assigned["output_fps"] == 24
+    assert ast.literal_eval(assigned["output_fps"]) == 24
+    desktop = assigned["desktop"]
+    assert isinstance(desktop, ast.Call) and ast.unparse(desktop.func) == "Desktop"
+    assert "pointer_visible" not in assigned
 
 
 class Prop:

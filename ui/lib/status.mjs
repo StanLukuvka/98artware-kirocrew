@@ -67,11 +67,14 @@ function rendersItem(s) {
   const target = s.target || {}
   if (target.render !== "server") return item("renders", "ok", "Renders: local VM", "Renders run on the VM of this PC.")
   const host = target.host
-  const check = s.server_check
+  // A check made with other settings (target, URL, headers) says nothing about these ones.
+  const check = s.server_check && !s.server_check.stale ? s.server_check : null
+  const changed = Boolean(s.server_check && s.server_check.stale)
   if (!host) return item("renders", "bad", "Renders: server not set", "Renders go to a render server, but no address is set. Fill in the render server URL in Settings.", { help: "render" })
   if (check && check.ok === true) return item("renders", "ok", `Renders: ${host}, check passed`, `Renders go to ${host}. The last check in Settings passed.`)
   if (check && check.ok === false) return item("renders", "bad", `Renders: ${host}, check failed`, `Renders go to ${host}, but the last check failed. Press Check Rendering in Settings to see why.`, { help: "checkRendering" })
-  return item("renders", "off", `Renders: ${host}, not checked`, `Renders go to ${host}. Press Check Rendering in Settings to test it.`, { help: "checkRendering" })
+  const why = changed ? " The settings changed since the last check." : ""
+  return item("renders", "off", `Renders: ${host}, not checked`, `Renders go to ${host}.${why} Press Check Rendering in Settings to test it.`, { help: "checkRendering" })
 }
 
 function liveItem(s) {

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from art98.anim import Backdrop, Click, Close, Paint, Scene, Stroke
+from art98.anim import Backdrop, Click, Close, Desktop, Paint, Scene, Stroke
 
 FIELDS = json.loads(Path(__file__).with_name("fields.json").read_text(encoding="utf-8"))
 
@@ -114,8 +114,7 @@ SHAPES = {
 
 class PaintDoodle(Scene):
     output_fps = 24
-    desktop = "blank"
-    pointer_visible = True
+    desktop = Desktop(pointer=True)
 
     def construct(self):
         self.play(Backdrop((0, 128, 128)))

@@ -9,6 +9,7 @@ import {
   groupByCommit,
   groupRecordings,
   needsSetup,
+  noLiveDesktop,
   orderPair,
   pairRenders,
   renderButtonState,
@@ -244,12 +245,10 @@ test("with the server as target the VM-only checklist items are not needed and s
   const items = checklist(server)
   assert.equal(items[0].id, "server")
   assert.equal(items[0].ok, true)
-  for (const id of ["checkout", "python", "token", "vm"]) {
-    const item = items.find((i) => i.id === id)
-    assert.equal(item.notNeeded, true, id)
-    assert.equal(item.required, false, id)
-    assert.match(item.text, /not needed: renders go to the render server/)
-  }
+  // Even with an art98 checkout set (live: true), a server target lists no VM item at all.
+  for (const id of ["checkout", "python", "token", "vm"]) assert.equal(items.find((i) => i.id === id), undefined, id)
+  assert.equal(noLiveDesktop(server), true)
+  assert.equal(noLiveDesktop({ target: { render: "local", live: true } }), false)
   assert.equal(needsSetup(server), false)
   assert.equal(needsSetup({ ...server, target: { render: "server", host: null, live: true } }), true)
   assert.equal(checklist({ ...server, target: { render: "local", host: null, live: true } }).some((i) => i.notNeeded), false)

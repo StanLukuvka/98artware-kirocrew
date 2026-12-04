@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from art98.anim import Backdrop, Close, Notepad, Scene, TypeWithCursor
+from art98.anim import Backdrop, Close, Desktop, Notepad, Scene, TypeWithCursor
 
 FIELDS = json.loads(Path(__file__).with_name("fields.json").read_text(encoding="utf-8"))
 
@@ -19,7 +19,7 @@ COLOURS = {
 
 class NotepadSays(Scene):
     output_fps = 24
-    desktop = "blank"
+    desktop = Desktop()
 
     def construct(self):
         self.play(Backdrop(COLOURS[FIELDS["backdrop"]]))
