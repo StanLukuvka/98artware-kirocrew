@@ -1882,6 +1882,11 @@ own. Design changes are under "Changed while building" in design.md (rows "Walkt
   in the checkout are left alone.
 - Settings textareas: the Render server headers box is the full width of its group and `prompts.txt` and the
   headers box use `wrap="off"` (one visual line is one item, long lines scroll sideways); page test added.
+- Fresh-install findings (Crew 0.14.1): docs say to trust the app from the Library page (CLI `enable` is
+  refused), how to update a git install (`git pull` in `app-git-checkouts`, then `app update`), the server CLI
+  keys, headers only on the Settings page, and quoting `art98_dir`. With `render_target=server` the checklist and
+  status strip show the VM items (VM token, start the VM, VM chip, token chip) as grey "not needed". Check
+  buttons save unsaved edits first; a refused save shows the server's reason next to Save. Tests in `ui/test/`.
 
 ---
 

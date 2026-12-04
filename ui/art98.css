@@ -883,3 +883,8 @@
   cursor: default;
   font-weight: bold;
 }
+
+.a98-save-error {
+  margin-left: 8px;
+  color: #800000;
+}

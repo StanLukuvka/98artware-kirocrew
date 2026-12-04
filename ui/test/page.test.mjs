@@ -1034,7 +1034,7 @@ test("the settings tab groups every setting, and checks and secrets are shown wi
   assert.equal(headers.props.placeholder, "not set")
   const target = root.all((n) => n.tag === "select" && n.props.id === "a98-set-render_target")[0]
   assert.deepEqual(target.children.map((o) => o.children.map((c) => c.text).join("")), ["local VM", "render server"])
-  assert.match(text, /Checks use the saved settings/)
+  assert.match(text, /A check saves your unsaved edits first/)
   root.unmount()
 })
 
@@ -1103,6 +1103,35 @@ test("typing headers and a token sends them once, and Clear sends null; nothing 
   const put = calls.find((c) => c[0] === "PUT" && c[1] === "/settings")
   assert.deepEqual(put[2], { render_server_headers: "CF-Access-Client-Id: abc\nCF-Access-Client-Secret: def", vm_token: null })
   assert.doesNotMatch(root.text(), /CF-Access-Client-Secret: def/)
+  root.unmount()
+})
+
+test("Check Rendering saves unsaved edits first, then checks", async () => {
+  const root = await openTab("Settings")
+  const headers = root.all((n) => n.tag === "textarea" && n.props.id === "a98-set-render_server_headers")[0]
+  headers.props.onChange({ target: { value: "CF-Access-Client-Id: abc" } })
+  await root.flush()
+  click(root.button("Check Rendering")[0])
+  await root.flush()
+  const order = calls.filter((c) => c[0] !== "GET" && (c[1] === "/settings" || c[1] === "/settings/check")).map((c) => `${c[0]} ${c[1]}`)
+  assert.deepEqual(order, ["PUT /settings", "POST /settings/check"])
+  root.unmount()
+})
+
+test("a refused save shows the server's reason next to Save, and a check does not run", async () => {
+  const root = await openTab("Settings")
+  world.fail["/settings"] = { status: 400, body: JSON.stringify({ ok: false, error: "render_server_url must start with https:// (http is for localhost only)", code: "bad_arguments" }) }
+  const url = root.all((n) => n.tag === "input" && n.props.id === "a98-set-render_server_url")[0]
+  url.props.onChange({ target: { value: "http://example.org" } })
+  await root.flush()
+  click(root.button("Check Rendering")[0])
+  await root.flush()
+  assert.equal(calls.filter((c) => c[1] === "/settings/check").length, 0)
+  const alert = root.all((n) => n.props && n.props.role === "alert" && n.props.className === "a98-save-error")[0]
+  assert.match(textOf(alert), /Not saved: render_server_url must start with https/)
+  click(root.button("Save")[0])
+  await root.flush()
+  assert.match(root.text(), /Not saved: render_server_url must start with https/)
   root.unmount()
 })
 

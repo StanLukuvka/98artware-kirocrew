@@ -10,8 +10,12 @@ app does not start or build the VM. You do that with art98, a separate project.
 
 1. Install it in Crew from this address: `https://github.com/StanLukuvka/98artware-kirocrew.git`.
    In a terminal that is `kirocrew app install https://github.com/StanLukuvka/98artware-kirocrew.git`.
-2. Open Library in Crew, find **Artware98** and trust it. Crew asks once. The app does nothing
-   until you trust it. The terminal way is `kirocrew app enable art98`.
+2. Trust and enable it from the dashboard. Open the **Library** page
+   (`http://localhost:<port>/apps/library`), find **Artware98** under **Disabled**, click **Enable**,
+   then click **Trust this app and enable**. The app does nothing until you trust it. The App
+   Store's Discover page does not list git installs. `kirocrew app enable art98` is refused for a
+   third-party app unless it is already trusted. You can revoke the trust in Settings, Security,
+   Third-party apps.
 3. Open **Windows 98** in the Crew sidebar. The page opens with a status strip at the top.
 
 You need Crew 0.14.0 or newer, Linux and `git`. `ffmpeg` is optional and makes GIFs.
@@ -26,7 +30,10 @@ never runs them.
 3. Build the image once. It needs your own Windows 98 SE disc and key: `uv run art98 up --iso /path/to/win98se.iso`
 4. Start the VM: `uv run art98 vm start`
 
-Then tell the app where the checkout is. Open the Artware98 page, then the **Settings** tab, group
+Then tell the app where the checkout is. From the terminal that is
+`kirocrew app config art98 set art98_dir "/path/to/98artware"`; quote the path if it contains spaces.
+The other keys you can set there: `render_target` (`local` or `server`) and `render_server_url`
+for a render server (see [Render on a render server](render-server.md)), and `vm_token` for the VM. Open the Artware98 page, then the **Settings** tab, group
 **The VM and art98**, field **art98 checkout** (`art98_dir`). Type the folder, press **Save**, then
 **Check The VM and art98**. The check says in one sentence whether the checkout was found and the
 VM answers.

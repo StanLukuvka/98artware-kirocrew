@@ -238,3 +238,19 @@ test("pairRenders puts the MP4 and the GIF of one render on one row", () => {
   assert.equal(rows[1].video, null)
   assert.equal(rows[1].clip, true)
 })
+
+test("with the server as target the VM-only checklist items are not needed and setup is not blocked", () => {
+  const server = { desk: "art98", vm: "unknown", token: "missing", art98: {}, problems: [], target: { render: "server", host: "render.example.org", live: true } }
+  const items = checklist(server)
+  assert.equal(items[0].id, "server")
+  assert.equal(items[0].ok, true)
+  for (const id of ["checkout", "python", "token", "vm"]) {
+    const item = items.find((i) => i.id === id)
+    assert.equal(item.notNeeded, true, id)
+    assert.equal(item.required, false, id)
+    assert.match(item.text, /not needed: renders go to the render server/)
+  }
+  assert.equal(needsSetup(server), false)
+  assert.equal(needsSetup({ ...server, target: { render: "server", host: null, live: true } }), true)
+  assert.equal(checklist({ ...server, target: { render: "local", host: null, live: true } }).some((i) => i.notNeeded), false)
+})

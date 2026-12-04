@@ -25,20 +25,33 @@ view, and press Render.
 [98artware quick start](https://github.com/StanLukuvka/98artware#try-it) up to and including
 `uv run art98 vm start`. You need your own Windows 98 SE disc and key for that.
 
-**2. Install the app and turn it on.** Crew asks you to trust it.
+**2. Install the app and turn it on.** Install from the terminal:
 
 ```bash
 kirocrew app install https://github.com/StanLukuvka/98artware-kirocrew.git
 ```
 
-```bash
-kirocrew app enable art98
-```
+Then trust and enable it in the dashboard. `kirocrew app enable art98` is refused for a
+third-party app that is not yet trusted ("third-party app execution is disabled; trust this app
+alone from the dashboard's App Store"), and the App Store's Discover page does not list git
+installs. Open the **Library** page (`http://localhost:<port>/apps/library`), find **Artware98**
+under **Disabled**, click **Enable**, then click **Trust this app and enable**. Once the app is
+trusted, the CLI `enable` works. You can revoke the trust in Settings, Security, Third-party apps.
 
 **3. Point it at your art98 checkout.**
 
 ```bash
 kirocrew app config art98 set art98_dir /path/to/98artware
+```
+
+Quote a path that contains spaces: `kirocrew app config art98 set art98_dir "/home/me/my art/98artware"`.
+
+To render on a [render server](docs/render-server.md) instead of a local VM, set these two keys
+(the request headers can only be typed on the app's Settings page, not from the CLI):
+
+```bash
+kirocrew app config art98 set render_target server
+kirocrew app config art98 set render_server_url https://artware.example.org
 ```
 
 **4. Give it the VM token.** Open **Windows 98** in the Crew sidebar, go to the Settings tab, and

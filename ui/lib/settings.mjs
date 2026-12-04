@@ -156,6 +156,7 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
   const [text, setText] = React.useState(null)
   const [results, setResults] = React.useState({})
   const [checking, setChecking] = React.useState("")
+  const [saveError, setSaveError] = React.useState("")
   React.useEffect(() => {
     if (prompts && text === null) setText(prompts.text)
   }, [prompts, text])
@@ -165,6 +166,8 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
   const change = (key, v) => setDraft((d) => ({ ...d, [key]: v }))
   const dirty = Object.keys(draft).length > 0 || (prompts && text !== null && text !== prompts.text)
 
+  // Save the edits. Returns true when there was nothing to save or the save worked; a refusal
+  // shows the server's reason next to the Save button.
   const save = async () => {
     const changes = {}
     for (const [key, v] of Object.entries(draft)) {
@@ -176,16 +179,22 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
       if (Object.keys(changes).length) await api.put("/settings", changes)
       if (prompts && text !== null && text !== prompts.text) await api.put("/prompts", { text })
       setDraft({})
+      setSaveError("")
       onResult({ kind: "info", text: "Saved." })
       onSaved()
+      return true
     } catch (error) {
+      const reason = areaText("Not saved", error)
+      setSaveError(reason)
       onResult({ kind: "error", text: areaText("Settings", error) })
+      return false
     }
   }
 
   const check = async (group) => {
     setChecking(group)
     try {
+      if (dirty && !(await save())) return // checks use the saved settings: save the edits first
       for (const id of GROUP_CHECKS[group] || []) {
         const answer = await api.post("/settings/check", { only: id })
         const row = answer.checks[0]
@@ -206,7 +215,7 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
       : null,
     settings.problems.length ? h(Notice, { kind: "warn" }, settings.problems[0]) : null,
     h(RestartNotice, { keys: settings.restart_needed, owner, onResult }),
-    h("p", { className: "a98-hint" }, "Checks use the saved settings: save first, then check."),
+    h("p", { className: "a98-hint" }, "A check saves your unsaved edits first, then checks the saved settings."),
     ...settings.groups.map((group) => {
       const fields = settings.schema.filter((f) => f.group === group.id)
       const checks = GROUP_CHECKS[group.id] || []
@@ -252,6 +261,7 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
       h(TextArea, { id: "a98-prompts", className: "a98-w-full", wrap: "off", value: text === null ? "" : text, disabled: readOnly, onChange: setText }),
     ),
     h(Btn, { onClick: save, disabled: readOnly || !dirty, primary: true }, "Save"),
+    saveError ? h("span", { className: "a98-save-error", role: "alert" }, saveError) : null,
     h(AboutLine, { version }),
   )
 }

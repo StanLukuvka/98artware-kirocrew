@@ -4,6 +4,11 @@ A render server (98artware-server) only renders. It takes one scene file, render
 VM and gives back an MP4. Use one when the VM is on another machine. The app does not set the server
 up. See [98artware-server](https://github.com/StanLukuvka/98artware-server).
 
+Set `render_target` and `render_server_url` from the terminal with `kirocrew app config art98 set
+render_target server` and `kirocrew app config art98 set render_server_url https://...`. The request
+headers (`render_server_headers`) can only be entered on the app's Settings page, not from the CLI.
+If you also set `art98_dir`, quote a path that contains spaces.
+
 ## Render target
 
 In **Settings**, group **Rendering**, **Render target** is `local VM` by default. Choose
@@ -18,7 +23,7 @@ not available. You can still render.
   two lines: `CF-Access-Client-Id: ...` and `CF-Access-Client-Secret: ...`. They are stored as
   secrets and never shown again.
 
-Press **Save**.
+Press **Save**. **Check Rendering** also saves any unsaved edits before it checks.
 
 ## Check Rendering
 

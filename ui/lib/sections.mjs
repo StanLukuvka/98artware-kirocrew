@@ -148,8 +148,8 @@ export function SetupList({ status, owner, onSaved, onResult }) {
         h(
           "li",
           { key: item.id },
-          h(Icon, { name: item.ok ? "check" : item.required ? "cross" : "warn", title: item.ok ? "done" : "to do" }),
-          h("span", null, `${item.order}. ${item.text}${item.required ? "" : " (optional)"}`),
+          h(Icon, { name: item.ok ? "check" : item.required ? "cross" : "warn", title: item.ok ? "done" : item.notNeeded ? "not needed" : "to do" }),
+          h("span", { className: item.notNeeded ? "a98-hint" : undefined }, `${item.order}. ${item.text}${item.required ? "" : " (optional)"}`),
           !item.ok && item.setting && owner !== false ? settingField(item.setting, draft, setDraft, save) : null,
         ),
       ),

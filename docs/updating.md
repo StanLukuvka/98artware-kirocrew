@@ -1,7 +1,16 @@
 # Updating
 
-From GitHub: `git -C ~/.kiro/crew/app-git-checkouts/<repo>-<id> pull`, then `kirocrew app update
-art98`. After a `git pull` in your art98 checkout, the app sees the new code at the next chat
+From GitHub: `kirocrew app update art98` alone re-installs the same code. Crew records the source
+of a git install as its own clone, `~/.kiro/crew/app-git-checkouts/<repo>-<random>/`, and never
+fetches. `--source <git URL>` is refused (it only takes a folder). Pull in the clone first, then
+update:
+
+```bash
+git -C ~/.kiro/crew/app-git-checkouts/98artware-kirocrew-* pull
+kirocrew app update art98
+```
+
+No new trust prompt appears for an app you already trusted. After a `git pull` in your art98 checkout, the app sees the new code at the next chat
 session; or run `kirocrew app disable art98` and `enable` to reload it.
 
 ### Keeping tests and specs out of the installed copy

@@ -12,8 +12,9 @@ troubleshooting table says what each error code means.
 Prerequisite: a clean export of the repository at `/tmp/art98` (see the README) or the GitHub URL.
 The VM is up (see the VM check below for how to start it) and `art98_dir` and the VM token are set.
 
-1. `kirocrew app install /tmp/art98` (or the URL), then `kirocrew app enable art98`, and accept the
-   trust dialog. Expect: installed, then enabled; one agent (`art98-director`), three skills, the
+1. `kirocrew app install /tmp/art98` (or the URL), then trust and enable it from the Library page
+   (`/apps/library`, Disabled, Enable, "Trust this app and enable"); the CLI `enable` is refused
+   until the app is trusted. Expect: installed, then enabled; one agent (`art98-director`), three skills, the
    MCP server `art98:desk`.
 2. In the Settings tab set the art98 checkout and the VM token, then `kirocrew app config art98 set
    allow_render true`, `set render_approval off`.
@@ -42,7 +43,7 @@ Pass, Fail or Skipped, with a note.
 | # | Step | Expect | Result |
 | --- | --- | --- | --- |
 | V1-1 | `kirocrew app install /tmp/art98` (or the GitHub URL) | Installed, disabled. `kirocrew app info art98` lists the manifest | |
-| V1-2 | `kirocrew app enable art98`, accept the trust dialog in the dashboard | Agent `art98-director`; three skills; MCP server `art98:desk`; the app's icon shows (Not verified 12). Note the registered skill folder names under `~/.kiro/crew/skills/art98/` (Not verified 17) | |
+| V1-2 | Library page, Artware98 under Disabled, Enable, "Trust this app and enable" (the CLI `enable` is refused until trusted) | Agent `art98-director`; three skills; MCP server `art98:desk`; the app's icon shows (Not verified 12). Note the registered skill folder names under `~/.kiro/crew/skills/art98/` (Not verified 17) | |
 | V1-3 | From the art98 checkout: `uv run art98 vm start` | VM up and paused | |
 | V1-4 | `kirocrew app config art98 set art98_dir /path/to/98artware`, then type `vm_token` into the Settings tab of the Artware98 page (copy the token yourself from its file) | In a chat, `art98_status` shows VM running, token set, the art98 version and commit | |
 | V1-5 | Try `kirocrew app config art98 set allow_win32 false` and `set live_interval_ms 1000`, then `get` | Record whether booleans and integers keep their type (Not verified 5) | |

@@ -198,3 +198,15 @@ test("no request in the status adds no job item and a failed render still shows"
   const failed = { ...ready, requests: [], render: { running: false, last: { result: { ok: false, error: "x" } } } }
   assert.equal(by(items(failed), "job-render").text, "Last render failed")
 })
+
+test("with the server as target the VM and token chips are grey and say they are not needed", () => {
+  const server = { ...ready, vm: "unknown", token: "missing", art98: { version: null }, target: { render: "server", host: "render.example.org", live: true } }
+  const list = items(server)
+  assert.deepEqual([by(list, "vm").state, by(list, "vm").text], ["off", "VM: not needed"])
+  assert.deepEqual([by(list, "token").state, by(list, "token").text], ["off", "Token: not needed"])
+  assert.match(by(list, "token").detail, /not needed: renders go to the render server/)
+  assert.ok(!list.some((i) => i.state === "bad"), "nothing is red")
+  const local = items({ ...server, target: { render: "local", host: null, live: true } })
+  assert.equal(by(local, "token").state, "bad")
+  assert.notEqual(by(local, "vm").text, "VM: not needed")
+})

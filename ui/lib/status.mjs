@@ -4,7 +4,7 @@ import { React, h } from "./h.mjs"
 import { bannerText } from "./connection.mjs"
 import { useClock } from "./live.mjs"
 import { HelpLink } from "./helplink.mjs"
-import { firstProblem, holderLabel, noLiveDesktop, renderAllowed } from "./format.mjs"
+import { NOT_NEEDED, firstProblem, holderLabel, noLiveDesktop, renderAllowed, serverTarget } from "./format.mjs"
 
 // The four states and the colour each one draws. Every item also says its state in words.
 export const STATE_COLOURS = { ok: "green", busy: "amber", bad: "red", off: "grey" }
@@ -34,6 +34,9 @@ const item = (id, state, text, detail, extra) => ({ id, state, text, detail, ...
 // separate job item; the VM item stays "running" and its tooltip names the holder.
 function vmItem(s, now) {
   if (noLiveDesktop(s) || s.vm === "none") return null
+  if (serverTarget(s) && s.vm !== "running" && s.vm !== "rendering") {
+    return item("vm", "off", "VM: not needed", `${NOT_NEEDED}.`)
+  }
   if (s.vm === "rendering") {
     const act = s.activity
     const scene = act && act.kind === "render" && act.name ? ` ${act.name}` : ""
@@ -80,7 +83,9 @@ function liveItem(s) {
 function blockers(s) {
   const out = []
   const remote = noLiveDesktop(s)
-  if (!remote && s.token === "missing") {
+  if (!remote && s.token === "missing" && serverTarget(s)) {
+    out.push(item("token", "off", "Token: not needed", `${NOT_NEEDED}.`))
+  } else if (!remote && s.token === "missing") {
     out.push(item("token", "bad", "Token missing", "No VM token is set, so nothing can reach the VM. Set the VM token in Settings.", { help: "tokenMissing" }))
   }
   if (!remote && !renderAllowed(s)) {

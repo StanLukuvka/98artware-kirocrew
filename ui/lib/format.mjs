@@ -47,6 +47,13 @@ export function noLiveText(status) {
   return `Live view not available: renders go to the render server${host ? ` (${host})` : ""}.`
 }
 
+// True when renders go to the render server (with or without a local VM).
+export function serverTarget(status) {
+  return Boolean(status && status.target && status.target.render === "server")
+}
+
+export const NOT_NEEDED = "not needed: renders go to the render server"
+
 // The setup list: one entry per thing the page needs, in the order to fix them.
 export function checklist(status) {
   const s = status || {}
@@ -121,6 +128,24 @@ export function checklist(status) {
       setting: "allow_render",
     },
   ]
+  if (serverTarget(s)) {
+    // Renders go to the server: the VM-only items that are not done are "not needed", not required.
+    const vmOnly = ["checkout", "python", "token", "vm"]
+    const host = s.target.host
+    const server = {
+      id: "server",
+      required: true,
+      ok: Boolean(host),
+      text: host ? `Renders go to ${host}` : "Set the render server URL (render_server_url)",
+      setting: "render_server_url",
+    }
+    const rest = items.map((item) =>
+      vmOnly.includes(item.id) && !item.ok
+        ? { ...item, required: false, notNeeded: true, setting: undefined, text: `${item.text.split(" (")[0]} (${NOT_NEEDED})` }
+        : item,
+    )
+    return [server, ...rest].map((item, index) => ({ ...item, order: index + 1 }))
+  }
   return items.map((item, index) => ({ ...item, order: index + 1 }))
 }
 
