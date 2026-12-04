@@ -4,10 +4,24 @@ A render server (98artware-server) only renders. It takes one scene file, render
 VM and gives back an MP4. Use one when the VM is on another machine. The app does not set the server
 up. See [98artware-server](https://github.com/StanLukuvka/98artware-server).
 
+On this path you need no art98 checkout, no VM and no VM token. Skip the VM steps in the
+[README](../README.md#quick-start).
+
 Set `render_target` and `render_server_url` from the terminal with `kirocrew app config art98 set
-render_target server` and `kirocrew app config art98 set render_server_url https://...`. The request
-headers (`render_server_headers`) can only be entered on the app's Settings page, not from the CLI.
-If you also set `art98_dir`, quote a path that contains spaces.
+render_target server` and `kirocrew app config art98 set render_server_url https://...`. Enter the
+request headers (`render_server_headers`) on the app's Settings page.
+
+## Switching paths
+
+To go back to the local VM, run:
+
+```bash
+kirocrew app config art98 set render_target local
+```
+
+`local` is the default. Then set `art98_dir`, give the VM token and start the VM, as in
+[Set up Artware98](setup.md). `render_server_url` and the headers stay saved. To go to the server
+again, set `render_target` to `server`.
 
 ## Render target
 
@@ -19,8 +33,8 @@ not available. You can still render.
 
 - **Render server URL**: for example `https://artware.example.org`. It must be `https`. Plain
   `http` works for localhost only. No user name, password or query.
-- **Render server headers**: only if the server sits behind a login. For Cloudflare Access write
-  two lines: `CF-Access-Client-Id: ...` and `CF-Access-Client-Secret: ...`. They are stored as
+- **Render server headers**: only if the server sits behind an access gate such as Cloudflare
+  Access. The server's owner gives you the values. For Cloudflare Access write two lines: `CF-Access-Client-Id: ...` and `CF-Access-Client-Secret: ...`. They are stored as
   secrets and never shown again.
 
 Press **Save**. **Check Rendering** also saves any unsaved edits before it checks.

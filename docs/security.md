@@ -213,3 +213,17 @@ render of the same content works. Edit the script and the agent is told `not_app
 you press Render once more. With `render_approval` set to `off` there is no check: an unattended
 nightly job or Studio bot needs that, and then any script an agent saves can be rendered without
 you seeing it first. Turn it back to `owner` when you are not watching.
+
+## What it will not do
+
+- Start, stop or prepare the VM. It never runs `art98 up`, `art98 setup`, `art98 vm start` or
+  `art98 vm stop`, never runs `docker`, and never opens art98's `work/` folder.
+- Copy or vendor art98. It imports your checkout.
+- Run a scene on your PC unless `allow_render` is on, the scene is saved, and you approved it
+  (or set `render_approval` to `off`).
+- Rebase, force-push or rewrite history in the scenes, delete anything in them except the leftovers
+  of a crash and a take you discard, or touch a repository it did not make. It never resets,
+  rebases, force-pushes or rewrites history of a version you keep.
+- Push, unless you press Push on the page and confirm. No tool, job or bot pushes.
+- Hand out the token or product key, in a result, a log line or an error.
+- Make audio, or reach a network from the guest.

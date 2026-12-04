@@ -1,13 +1,13 @@
 # Artware98 page: what to click to see each state
 
-A list for checking the page by hand. Open **Windows 98** in the Crew sidebar, in your own Crew session. Set up the app first (see [setup.md](setup.md)): set the VM
+A list for checking the page by hand. Open **Artware98** in the Crew sidebar, in your own Crew session. Set up the app first (see [setup.md](setup.md)): set the VM
 token in the Settings tab and `art98_dir` to your art98 checkout, and start the VM yourself; some
 states need a stopped or busy VM. The page's logic
 is tested under node with a fake React, so this list is how the real drawing is checked.
 
 ## The Artware98 page
 
-Open **Windows 98** in the Crew sidebar, in your own session. The page is drawn like a Windows 98
+Open **Artware98** in the Crew sidebar, in your own session. The page is drawn like a Windows 98
 window and has a live view of the desktop, the VM state, the art98 version and the token state
 (never its value). Its tabs are Scene Scripts (each scene with its approval state, View source, Recordings, and a
 Render button per scene class and per section), Recordings (every video under its commit, grouped by

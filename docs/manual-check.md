@@ -4,12 +4,12 @@ What only a person with the real art98 VM can check. Nothing here is automated, 
 automated test does touches a VM. Every check runs against the art98 VM: set the VM token in the
 Settings tab and the art98 checkout (`art98_dir`) before you start, and start the VM yourself.
 
-Fill in the Result column: Pass, Fail or Skipped, with a note. If a step fails, the README's
-troubleshooting table says what each error code means.
+Fill in the Result column: Pass, Fail or Skipped, with a note. If a step fails, the
+[troubleshooting](troubleshooting.md) table says what each error code means.
 
 ## Sprint 1 quick check (VM running)
 
-Prerequisite: a clean export of the repository at `/tmp/art98` (see the README) or the GitHub URL.
+Prerequisite: a clean export of the repository at `/tmp/art98` (see [About the project](project.md)) or the GitHub URL.
 The VM is up (see the VM check below for how to start it) and `art98_dir` and the VM token are set.
 
 1. `kirocrew app install /tmp/art98` (or the URL), then trust and enable it from the Library page
@@ -67,7 +67,7 @@ Pass, Fail or Skipped, with a note.
 | V1-23 | Start a chat in a folder that is a code repository (one you do not mind) and ask for a scene | The scene is saved in `<data>/scenes`, the same folder as every other chat; `git status` and `git log` in the code repository are unchanged | |
 | V1-24 | Run the same full render twice with no change | The second says `replaced` and the files sit in the same `<sha12>` folder (optional for the keeper: compare their frames, Not verified 24) | |
 
-If a step fails, the README's troubleshooting table says what each error code means. File what
+If a step fails, the [troubleshooting](troubleshooting.md) table says what each error code means. File what
 you find as a note under the step. Leave the VM paused.
 
 ## Sprint 2 quick check (VM running)
@@ -76,7 +76,7 @@ Starts from the Sprint 1 install with the VM up and `allow_render` true.
 `docs/ui-walkthrough.md` lists what to click to see each state of the page.
 
 1. `git -C <repo> archive HEAD --prefix=art98/ | tar -x -C /tmp` again, then `kirocrew app update
-   art98` (or disable and enable). Accept the trust dialog if it asks again. Expect: "Windows 98"
+   art98` (or disable and enable). Accept the trust dialog if it asks again. Expect: "Artware98"
    in the sidebar; the app's backend healthy.
 2. Open the page. Expect: the status area says VM running; the live view shows the Windows 98
    desktop. In a chat ask Scene director to click somewhere; the live view shows the
@@ -90,7 +90,7 @@ Starts from the Sprint 1 install with the VM up and `allow_render` true.
    a scene. Expect: the log says it reset leftover uncommitted changes in main (one line), and the
    blank line is gone.
 6. History: "Revert this commit" on that commit, confirm. Expect: a new revert commit.
-7. Open a chat and the side panel's "Windows 98" tab. Expect: the same live view and a Revert button.
+7. Open a chat and the side panel's "Artware98" tab. Expect: the same live view and a Revert button.
 8. Open the page through a link with `?token=` instead of your normal session and press Render.
    Expect: a sentence that it is owner-only.
 9. Settings tab: change `live_interval_ms`; the token shows as set, never as a value.
@@ -104,7 +104,7 @@ note.
 
 | # | Step | Expect | Result |
 | --- | --- | --- | --- |
-| V2-1 | Re-export the app to `/tmp/art98` and `kirocrew app update art98`, accept the trust dialog | "Windows 98" in the sidebar; backend healthy. With `art98_dir` and the token set, the page's setup checklist is all green and the status shows VM running, token set, art98 version and commit | |
+| V2-1 | Re-export the app to `/tmp/art98` and `kirocrew app update art98`, accept the trust dialog | "Artware98" in the sidebar; backend healthy. With `art98_dir` and the token set, the page's setup checklist is all green and the status shows VM running, token set, art98 version and commit | |
 | V2-2 | Settings tab: turn on `allow_render`, leave `render_approval` on `owner` | Saved; a sentence says what each gate does; the token field says "set", not the value | |
 | V2-3 | Scene Scripts tab: View source on the Sprint 1 scene, then Render | Source is what the agent wrote. Render answers at once; a running state shows with a queue position; History gets a commit with an `ok` render; Recordings lists `<sha12>/<name>.mp4` and `.gif`; `git status` in the repo is clean (Not verified 25) | |
 | V2-4 | In a chat: "render it" (same content), then ask the agent to change the text and render | The first works at once (the page approved that digest). After the change `not_approved` again; after your Render on the page, History shows both commits with their renders | |
@@ -119,7 +119,7 @@ note.
 | V2-13 | Set `remote_url` to a bare repository path (`git init --bare /tmp/r.git`), then Push | A confirm dialog names the remote and the version; afterwards `git -C /tmp/r.git branch` lists it. With `remote_url` empty there is no Push button. Try an https remote later if you want (Not verified 23) | |
 | V2-14 | The toolbar's Revert, after a chat has opened Notepad | A confirm dialog; the desktop goes back to the stock one | |
 
-If a step of this sprint fails, the troubleshooting table in the README says what each error code
+If a step of this sprint fails, the [troubleshooting](troubleshooting.md) table says what each error code
 means. File what you find as a note under the step. Leave the VM paused.
 
 ## Sprint 3 quick check (VM running)
@@ -167,7 +167,7 @@ in the Result column: Pass, Fail or Skipped, with a note.
 | V3-11 | Press "Use this take" on one | `main` gets the take; the other take stays in the list. The bot did not merge, push, reset or rebase (`git reflog`; no Crew card for them) | |
 | V3-12 | Ask the director: "join the two takes' recordings into one video", then "show me a contact sheet of the first" | A file under `recordings/combined/` that plays; a grid of evenly spaced frames in the chat | |
 
-If a step of this sprint fails, the troubleshooting table in the README says what each error code
+If a step of this sprint fails, the [troubleshooting](troubleshooting.md) table says what each error code
 means. File what you find as a note under the step. Leave the VM paused.
 
 ## Sprint 4 quick check (VM running)

@@ -2096,3 +2096,7 @@ the sprint that ships the feature.
   drive tools.
 - The README, the manual check and the security notes grow sprint by sprint instead of being
   written at the end.
+
+## Docs pass 2
+
+- [x] Docs only: README cut to the path to a first render, with the two render paths said up front; setup, render-server, updating and manual-check fixed after two new-user walkthroughs; Status, art98 family and Development moved to `docs/project.md`, "What it will not do" to `docs/security.md`.
