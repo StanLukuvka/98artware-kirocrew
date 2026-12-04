@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from typing import Any
 
@@ -17,6 +18,27 @@ LABELS = {
     "render_server": "Render server",
     "requests": "Request desk",
 }
+
+
+_BREAK = re.compile(r"(?<=[.!?])\s+(?=[(`\"A-Z])")
+
+
+def _lower_first(text: str) -> str:
+    """Lower-case a leading capital that starts an ordinary word ("The" -> "the", "VM" stays)."""
+    at = 1 if text[:1] in '(`"' else 0
+    word = text[at : at + 2]
+    if len(word) == 2 and word[0].isupper() and word[1].islower():
+        return text[:at] + word[0].lower() + text[at + 1 :]
+    return text
+
+
+def one_sentence(text: str) -> str:
+    """Join the sentences of `text` with semicolons, so a Check answers in one sentence."""
+    parts = [p.strip() for p in _BREAK.split(str(text).strip()) if p.strip()]
+    if len(parts) <= 1:
+        return str(text).strip()
+    trimmed = [p[:-1] if p.endswith(".") else p for p in parts]
+    return "; ".join([trimmed[0], *(_lower_first(p) for p in trimmed[1:])]) + "."
 
 
 def _checkout(cfg: Config, backend: Any) -> tuple[bool | None, str]:
@@ -38,25 +60,34 @@ def _vm(cfg: Config, backend: Any) -> tuple[bool | None, str]:
     if state == "none":
         return None, sentence
     if engine.get("ok") is False and state in ("running", "rendering"):
-        sentence += " The container engine could not be asked; set vnc_address for the live view."
+        sentence = (
+            f"{sentence.rstrip('.')}, but the container engine could not be asked, so set "
+            "vnc_address for the live view."
+        )
     return state in ("running", "rendering"), sentence
 
 
-def _launcher_sentence() -> str:
+def _launcher_clause() -> str:
     name, _path = render.detect_launcher(os.environ.get("PATH"))
     if name == "uv":
-        return "Local renders start with uv (found on PATH)."
-    return "uv was not found on PATH, so local renders start with python."
+        return "start with uv (found on PATH)"
+    return "start with python (uv was not found on PATH)"
 
 
 def _render_server(cfg: Config, backend: Any) -> tuple[bool | None, str]:
     if not cfg.render_server_url:
         if cfg.render_target == "server":
             return False, "render_target is server, but render_server_url is empty."
-        return None, f"No render server is set. Renders run on the local VM. {_launcher_sentence()}"
+        return (
+            None,
+            f"No render server is set, so renders run on the local VM and {_launcher_clause()}.",
+        )
     sentence = remote.health(cfg)
     if cfg.render_target != "server":
-        sentence += f" (It is not used while render_target is local.) {_launcher_sentence()}"
+        sentence = (
+            f"{sentence.rstrip('.')}, but it is not used while render_target is local, and local "
+            f"renders {_launcher_clause()}."
+        )
     return True, sentence
 
 
@@ -107,9 +138,14 @@ def run(backend: Any, only: str | None = None) -> list[dict]:
         if name == "render_server":
             backend.server_check = {"ok": ok, "at": time.time()}
         out.append(
-            {"id": name, "label": LABELS[name], "ok": ok, "message": backend.redact(message)}
+            {
+                "id": name,
+                "label": LABELS[name],
+                "ok": ok,
+                "message": backend.redact(one_sentence(message)),
+            }
         )
     return out
 
 
-__all__ = ["CHECKS", "run"]
+__all__ = ["CHECKS", "one_sentence", "run"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -195,6 +196,46 @@ def test_a_clean_scene_renders_into_a_folder_named_by_its_commit_with_a_sidecar(
     assert sidecar["scene_file"] == "a.py" and sidecar["project"].startswith("p-")
     assert set(sidecar) >= {"art98", "app_version", "time", "ms", "section", "scene"}
     assert (data / "recordings" / sha12 / "a.gif.json").is_file()
+
+
+def test_the_result_carries_the_videos_own_length_apart_from_the_render_time(
+    env, data, monkeypatch
+):
+    probed = []
+
+    def probe(path):
+        probed.append(path.name)
+        return {"width": 800, "height": 600, "duration": 35.07}
+
+    monkeypatch.setattr(render.combine, "probe", probe)
+    saved = env.save("a.py", OK)
+    result = env.run()
+    assert result.video_seconds == 35.1 and probed[0] == "a.mp4"
+    assert result.render_seconds < 35 and result.render_seconds != result.video_seconds
+    out = result.as_dict()
+    assert out["video_seconds"] == 35.1 and "render_seconds" in out and "seconds" not in out
+    sidecar = json.loads((data / "recordings" / saved["commit"][:12] / "a.mp4.json").read_text())
+    assert sidecar["video_seconds"] == 35.1
+    assert history.recent(1)[0]["video_seconds"] == 35.1
+
+
+def test_a_video_that_cannot_be_read_has_no_length_rather_than_a_guess(env, monkeypatch):
+    def probe(path):
+        raise render.combine.CombineError("ffprobe is not installed.", "no_ffmpeg")
+
+    monkeypatch.setattr(render.combine, "probe", probe)
+    env.save("a.py", OK)
+    out = env.run().as_dict()
+    assert "video_seconds" in out and out["video_seconds"] is None
+
+
+@pytest.mark.skipif(not shutil.which("ffprobe") or not shutil.which("ffmpeg"), reason="ffmpeg")
+def test_video_seconds_reads_the_length_of_a_real_clip(tmp_path):
+    clip = tmp_path / "clip.mp4"
+    argv = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i"]
+    argv += ["testsrc=size=160x120:rate=10:duration=2.5", "-pix_fmt", "yuv420p", str(clip)]
+    subprocess.run(argv, check=True, timeout=60)
+    assert render.video_seconds(None, tmp_path / "missing.mp4", clip) == 2.5
 
 
 def test_the_same_commit_renders_again_and_says_replaced(env, data):

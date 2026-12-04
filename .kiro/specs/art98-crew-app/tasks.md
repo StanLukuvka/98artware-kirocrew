@@ -1852,6 +1852,37 @@ removal, its rule and what still covers it are in `test-prune.md`, which ends wi
 
 ---
 
+## Walkthrough 3 fixes
+
+**Goal.** Fix the problems in `.lad/kiro/walkthrough-3.md` and `.lad/kiro/walkthrough-3b.md` that are the app's
+own. Design changes are under "Changed while building" in design.md (rows "Walkthrough 3: ...").
+
+### WF3.1 Walkthrough 3 fixes
+
+- [x] Done
+
+- History Compare: the diff is a "Compare two commits" section inside the History tab (`ComparePanel`), not a
+  fixed overlay that could open out of view, and the ticks stay. An aborted `/status` poll no longer counts as a
+  lost backend, which had replaced the tab with "Waiting for the backend." and cleared the ticks (`index.mjs`,
+  `panel.mjs`). Tests: a page test picks two revisions and reads the diff lines in the tab; a page test for an
+  aborted status poll; a route test diffs two commit hashes (full and short).
+- Video length: `art98_render` returns `video_seconds` (the recording's length, from ffprobe) beside
+  `render_seconds` (wall time; was `seconds`). Both are in the sidecars and the history line; `null` when the
+  file cannot be read. The director prompt, the `art98-scenes` skill and the tool description say to report
+  length from `video_seconds`. Tests in `tests/render/test_render.py`, one with a real ffmpeg clip.
+- Director chat button: `openChat({ agent: "art98-director", autoSend: false })` with no `message`, so a new chat
+  opens with an empty box. Try a variation keeps its draft. `ui/lib/links.mjs`, its test, `docs/setup.md`,
+  `docs/ui-walkthrough.md`.
+- Console errors: the three "An unknown error occurred when fetching the script." errors are Chrome's message for
+  Crew's own service worker (`/sw.js`), not the app's code; nothing changed for them. The live view now cancels
+  its frame request on unmount with its own `AbortController`, and an abort is not shown or counted.
+- Check replies: each Settings group answers in one sentence (`settings_check.one_sentence`, `groupAnswer` in
+  `settings.mjs`); with two checks, each check's answer is under a collapsed Details line and in the tooltip.
+- US11 wording: the leftover row names `scenes/`, `states/` and `assets/` (`SCENE_DIRS`) and says files elsewhere
+  in the checkout are left alone.
+
+---
+
 ## Sprint 5: Extras
 
 **Goal.** A nightly scene, two Command Bar rows, a VM chip in the session bar, and an optional

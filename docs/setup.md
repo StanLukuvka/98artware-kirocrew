@@ -79,9 +79,10 @@ missing item has a small **?** that opens the matching part of "If something is 
 
 ## The first chat
 
-1. On the Artware98 page press **Open chat with the Scene director**. A chat opens with a draft
-   message: "What do you see on the desktop?"
-2. Send it. The director looks at the desktop and describes it.
+1. On the Artware98 page press **Open chat with the Scene director**. A new chat with the director
+   opens, with an empty message box.
+2. Type "What do you see on the desktop?" and send it. The director looks at the desktop and
+   describes it.
 3. Ask for something small, for example "Open Notepad and type hello". Watch the live view.
 4. Ask it to save that as a scene. The first save makes the scenes folder.
 5. Press **Render** on the Scene Scripts tab. Rendering runs the script as Python on this PC, so you must

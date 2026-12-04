@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs"
 import test from "node:test"
 import { fileURLToPath } from "node:url"
 
-import { APP_REPO_URL, DOCS, GROUP_HELP, HELP, HELP_INDEX_URL, docUrl, helpUrl, problemHelp } from "../lib/links.mjs"
+import { APP_REPO_URL, DOCS, GROUP_HELP, HELP, HELP_INDEX_URL, directorChatOptions, docUrl, helpUrl, problemHelp, variationChatOptions } from "../lib/links.mjs"
 
 const root = fileURLToPath(new URL("../../", import.meta.url))
 
@@ -61,4 +61,13 @@ test("the README has a Docs list that links every doc, and the index link points
   assert.ok(/^## Docs$/m.test(readme))
   assert.equal(HELP_INDEX_URL, `${APP_REPO_URL}#docs`)
   for (const doc of DOCS) assert.ok(readme.includes(`(docs/${doc.file})`), doc.file)
+})
+
+test("the director button asks for a new chat with no draft, and Try a variation keeps its draft naming the commit", () => {
+  assert.deepEqual(directorChatOptions(), { agent: "art98-director", autoSend: false })
+  assert.deepEqual(variationChatOptions("1a2b3c4", "intro.py"), {
+    agent: "art98-director",
+    message: "Make a new take from commit 1a2b3c4 (intro.py): ",
+    autoSend: false,
+  })
 })

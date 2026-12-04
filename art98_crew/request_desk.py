@@ -85,7 +85,8 @@ def _done(request: Request, rendered: render.RenderResult) -> dict:
         "template": request.template,
         "gif_path": rendered.gif_path,
         "bytes": rendered.bytes,
-        "seconds": rendered.seconds,
+        "render_seconds": rendered.render_seconds,
+        "video_seconds": rendered.video_seconds,
     }
     if request.copy_to_cwd and rendered.gif_path:
         out.update(_deliver(Path(rendered.gif_path), request.ticket, request.cwd))

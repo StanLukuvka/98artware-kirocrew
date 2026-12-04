@@ -1,5 +1,5 @@
-// The Settings tab: every setting of the app in groups, a Check button per group with a plain
-// sentence for each result, and the restart note. A secret is write-only: the page never gets it.
+// The Settings tab: every setting of the app in groups, a Check button per group that answers in one
+// plain sentence, and the restart note. A secret is write-only: the page never gets it.
 import { React, h } from "./h.mjs"
 import { areaText, useApi } from "./api.mjs"
 import { HelpLink } from "./helplink.mjs"
@@ -34,6 +34,20 @@ export const GROUP_CHECKS = { art98: ["checkout", "vm"], render: ["render_server
 
 // The icon for a check: done, failed or not needed.
 const markFor = (ok) => (ok === true ? "check" : ok === false ? "cross" : "warn")
+
+// Lower-case a leading capital that starts an ordinary word ("The" -> "the"; "VM" and "art98" stay).
+const lowerFirst = (text) => (/^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text)
+
+// A group's answer in one plain sentence: each check's sentence (the backend sends one per check),
+// joined with semicolons. The group fails if one check fails, works if one works, else is not needed.
+export function groupAnswer(rows) {
+  const list = (rows || []).filter(Boolean)
+  if (!list.length) return null
+  const parts = list.map((row) => String(row.message || "").trim().replace(/\.$/, "")).filter(Boolean)
+  const message = parts.length ? `${[parts[0], ...parts.slice(1).map(lowerFirst)].join("; ")}.` : ""
+  const ok = list.some((row) => row.ok === false) ? false : list.some((row) => row.ok === true) ? true : null
+  return { ok, message }
+}
 
 export function RestartNotice({ keys, owner, onResult }) {
   const api = useApi()
@@ -106,12 +120,20 @@ function control(field, current, draft, readOnly, change) {
   return h(Input, { id, className: widthClass(field), value: current, disabled: readOnly, onChange: (v) => change(field.key, v) })
 }
 
-function CheckRow({ result }) {
+// One line per group: the icon and the one sentence; with more than one check, the answer of each
+// sits in a collapsed "Details" line and in the tooltip.
+function CheckAnswer({ rows }) {
+  const answer = groupAnswer(rows)
+  if (!answer) return null
+  const each = rows.map((row) => `${row.label}: ${row.message}`)
   return h(
-    "li",
-    { className: "a98-check-row", key: result.id },
-    h(Icon, { name: markFor(result.ok), title: result.ok === true ? "works" : result.ok === false ? "does not work" : "not needed" }),
-    h("span", null, h("b", null, `${result.label}: `), result.message),
+    "div",
+    { className: "a98-check-row", title: each.join("\n") },
+    h(Icon, { name: markFor(answer.ok), title: answer.ok === true ? "works" : answer.ok === false ? "does not work" : "not needed" }),
+    h("span", null, answer.message),
+    rows.length > 1
+      ? h("details", { className: "a98-fold" }, h("summary", null, "Details"), h("ul", { className: "a98-list" }, ...each.map((line, i) => h("li", { key: rows[i].id }, line))))
+      : null,
   )
 }
 
@@ -219,7 +241,7 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
               "div",
               { className: "a98-check-block" },
               h(Btn, { onClick: () => check(group.id), disabled: readOnly || checking !== "" }, checking === group.id ? "Checking" : `Check ${group.label}`),
-              h("ul", { className: "a98-list" }, ...checks.filter((id) => results[id]).map((id) => h(CheckRow, { key: id, result: results[id] }))),
+              h(CheckAnswer, { rows: checks.filter((id) => results[id]).map((id) => results[id]) }),
             )
           : null,
       )

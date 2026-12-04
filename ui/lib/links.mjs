@@ -53,13 +53,13 @@ export function problemHelp(text) {
 }
 
 // Crew registers an app's agent in a file named `<app>--<agent>.json`, but a chat resolves the agent by
-// the `name` declared inside it, the bare `art98-director`. With no
-// slotKey, a launch opens a NEW draft chat only with autoSend false (or a memoryMode, or
-// sessionFolder false); with just { agent } the routed chat keeps the last session. The message is
-// a draft the owner sends. It needs no manifest permission (createChat does).
+// the `name` declared inside it, the bare `art98-director`. With no slotKey, a launch opens a NEW chat
+// only with autoSend false (or a memoryMode, or sessionFolder false); with just { agent } the routed
+// chat keeps the last session. `message` is optional (ChatLaunchOptions in Crew's app SDK), so the
+// button sends none: the new chat's box is empty and whatever the owner types is the whole message.
+// It needs no manifest permission (createChat does).
 export const DIRECTOR_AGENT = "art98-director"
-export const DIRECTOR_DRAFT = "What do you see on the desktop?"
-export const directorChatOptions = () => ({ agent: DIRECTOR_AGENT, message: DIRECTOR_DRAFT, autoSend: false })
+export const directorChatOptions = () => ({ agent: DIRECTOR_AGENT, autoSend: false })
 
 // "Try a variation" opens the same kind of draft chat, with a sentence naming the commit for the owner to finish.
 export const variationDraft = (short, scene) => `Make a new take from commit ${short} (${scene || "this scene"}): `

@@ -4,7 +4,7 @@ import { areaText, useApi } from "./lib/api.mjs"
 import { CONNECTED, ConnectionBanner, WAITING, classify, isDown } from "./lib/connection.mjs"
 import { noLiveDesktop, noLiveText } from "./lib/format.mjs"
 import { HELP_INDEX_URL } from "./lib/links.mjs"
-import { LiveView, STATUS_INTERVAL, usePolling } from "./lib/live.mjs"
+import { LiveView, STATUS_INTERVAL, isAbort, usePolling } from "./lib/live.mjs"
 import { PanelHistory, PanelScenes } from "./lib/panel_views.mjs"
 import { RevertButton } from "./lib/sections.mjs"
 import { StatusStrip } from "./lib/status.mjs"
@@ -44,6 +44,7 @@ export default function Art98Panel() {
         setConnection(CONNECTED)
         return { ok: true }
       } catch (error) {
+        if (isAbort(error)) return { ok: true }
         const found = classify(error)
         setConnection(found)
         if (!isDown(found)) setMessage({ kind: "error", text: areaText("Status", error) })

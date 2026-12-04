@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import stat
 from pathlib import Path
 
@@ -240,6 +241,39 @@ def test_the_rendering_check_says_which_launcher_it_found(served, monkeypatch, t
     (empty / "uv").chmod(0o755)
     row = served.gateway.post("/settings/check", {"only": "render_server"}).json()["checks"][0]
     assert "start with uv" in row["message"]
+
+
+def test_each_check_answers_in_one_sentence_and_keeps_its_facts(served, monkeypatch, tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setenv("PATH", str(empty))
+    rows = {r["id"]: r for r in served.gateway.post("/settings/check", {}).json()["checks"]}
+    render_row = rows["render_server"]["message"]
+    assert render_row == (
+        "No render server is set, so renders run on the local VM and start with python "
+        "(uv was not found on PATH)."
+    )
+    for row in rows.values():
+        text = row["message"]
+        assert text.endswith(".") and re.search(r"[.!?]\s+[A-Z(]", text) is None, text
+
+
+@pytest.mark.parametrize(
+    ("text", "joined"),
+    [
+        ("The VM is running.", "The VM is running."),
+        (
+            "The VM state is unknown: no VM token is set. Enter the VM token in the Settings tab.",
+            "The VM state is unknown: no VM token is set; enter the VM token in the Settings tab.",
+        ),
+        (
+            "art98 0.2.0 (66f5d71) found in /x. VM checks follow.",
+            "art98 0.2.0 (66f5d71) found in /x; VM checks follow.",
+        ),
+    ],
+)
+def test_one_sentence_joins_sentences_with_semicolons(text, joined):
+    assert settings_check.one_sentence(text) == joined
 
 
 def test_the_render_server_check_reaches_the_fake_server_and_never_shows_a_header(

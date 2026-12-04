@@ -184,5 +184,6 @@ Done when:
 - [ ] (chat, page) With **Render approval** `owner`, an agent's render answers `not_approved` with
       the script's digest. After I press **Approve** on the page, the same script renders.
 - [ ] (chat) With **Allow Win32 calls** off, `art98_win32` answers `disabled`.
-- [ ] (chat) Leftover uncommitted changes in the scenes folder (a crash) do not block a render:
-      the next save or render resets them and the log says so in one line.
+- [ ] (chat) Leftover uncommitted changes under `scenes/`, `states/` or `assets/` of the scenes
+      checkout (a crash) do not block a render: the next save or render resets those three folders
+      and the log says so in one line. Files elsewhere in the checkout are left alone.

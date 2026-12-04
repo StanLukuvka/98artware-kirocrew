@@ -658,7 +658,7 @@ test("the tabs are Scene Scripts, Recordings, History and Settings, with no repo
   root.unmount()
 })
 
-test("History: ticking two commits turns Compare on and opens the diff beside both GIFs", async () => {
+test("History: picking two revisions and pressing Compare shows their diff text in the tab, with both picks kept", async () => {
   fresh()
   const second = "d".repeat(40)
   world.log.commits.push({
@@ -690,11 +690,30 @@ test("History: ticking two commits turns Compare on and opens the diff beside bo
   assert.match(root.text(), /Older: ddddddd Start scenes repo/)
   assert.match(root.text(), /Newer: aaaaaaa scene a: first/)
   assert.match(root.text(), /1 added, 1 removed/)
+  assert.match(root.text(), /-old ending/)
+  assert.match(root.text(), /\+new ending/)
+  // In the History tab itself, not an overlay that can open out of view.
+  assert.equal(root.all((n) => n.props && n.props.role === "dialog").length, 0)
+  assert.deepEqual(boxes().map((b) => b.props.checked), [true, true])
   const gifs = root.all((n) => n.tag === "img" && n.props.src && n.props.src.endsWith(".gif") && n.props.alt)
   assert.ok(gifs.length >= 2)
   click(root.button("Close")[0])
   await root.flush()
   assert.doesNotMatch(root.text(), /Compare two commits/)
+  assert.deepEqual(boxes().map((b) => b.props.checked), [true, true])
+  root.unmount()
+})
+
+test("an aborted status poll is not a lost backend: the History tab stays, with no banner", async () => {
+  fresh()
+  world.fail["/status"] = Object.assign(new Error("The user aborted a request."), { name: "AbortError" })
+  const root = mount(h(Page, null))
+  await root.flush()
+  const tab = root.all((n) => n.props && n.props.role === "tab" && n.children.some((c) => c.text === "History"))[0]
+  click(tab)
+  await root.flush()
+  assert.match(root.text(), /scene a: first/)
+  assert.doesNotMatch(root.text(), /Waiting for the backend|not answering/)
   root.unmount()
 })
 
@@ -900,16 +919,15 @@ test("a failed render and approve name their area", async () => {
 
 // ---------------------------------------------------------------- chat, jobs
 
-test("Open chat with the Scene director opens a new chat with the art98-director agent", async () => {
+test("Open chat with the Scene director opens a new art98-director chat with an empty box", async () => {
   const root = await open()
   const button = root.button("Open chat with the Scene director")[0]
   assert.ok(button)
   click(button)
-  assert.deepEqual(opened, [
-    { agent: "art98-director", message: "What do you see on the desktop?", autoSend: false },
-  ])
+  // autoSend false with no slotKey is Crew's new-chat shape; no message means nothing is pre-filled.
+  assert.deepEqual(opened, [{ agent: "art98-director", autoSend: false }])
+  assert.equal("message" in opened[0], false)
   assert.equal(opened[0].slotKey, undefined)
-  assert.equal(opened[0].autoSend, false)
   root.unmount()
 })
 
@@ -1038,16 +1056,28 @@ test("Limits and Advanced are collapsed parts, Advanced is last, and allow_reque
   root.unmount()
 })
 
-test("Check Rendering asks for the render server check and shows the sentence", async () => {
-  const root = await openTab("Settings")
+test("each group's Check answers in one sentence, with each check's answer under Details", async () => {
+  fresh()
+  world.checks.vm.message = "The VM is not running; you start it yourself (art98 vm start)."
+  const root = mount(h(Page, null))
+  await root.flush()
+  const tab = root.all((n) => n.props && n.props.role === "tab" && n.children.some((c) => c.text === "Settings"))[0]
+  click(tab)
+  await root.flush()
   click(root.button("Check Rendering")[0])
   await root.flush()
   assert.deepEqual(calls.find((c) => c[1] === "/settings/check")[2], { only: "render_server" })
-  assert.match(root.text(), /Render server: The render server at render\.example\.org answers\./)
+  const answers = () => root.all((n) => n.props && n.props.className === "a98-check-row")
+  assert.equal(answers().length, 1)
+  assert.equal(textOf(answers()[0]).trim(), "The render server at render.example.org answers.")
   click(root.button("Check The VM and art98")[0])
   await root.flush()
-  assert.match(root.text(), /art98 checkout: art98 0\.4 \(abc1234\) found/)
-  assert.match(root.text(), /VM: The VM is not running\. You start it yourself/)
+  const vm = answers().find((n) => /art98 0\.4/.test(textOf(n)))
+  const line = textOf(vm.children.find((c) => c.tag === "span")).trim()
+  assert.equal(line, "art98 0.4 (abc1234) found in /x; the VM is not running; you start it yourself (art98 vm start).")
+  assert.match(vm.props.title, /art98 checkout: art98 0\.4/)
+  assert.match(textOf(vm), /Details/)
+  assert.match(textOf(vm), /VM: The VM is not running/)
   root.unmount()
 })
 

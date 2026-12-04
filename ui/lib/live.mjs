@@ -169,8 +169,12 @@ export function LiveView({ interval = 1000, compact = false }) {
   const failures = React.useRef(0)
   const lastSource = React.useRef(undefined)
 
+  // One AbortController for the whole view: leaving the page cancels the frame in flight, and the
+  // poll below reads that as an abort (no error, no failure count).
+  const controller = React.useRef(null)
   React.useEffect(
     () => () => {
+      if (controller.current) controller.current.abort()
       if (current.current) URL.revokeObjectURL(current.current)
       current.current = null
     },
@@ -179,7 +183,10 @@ export function LiveView({ interval = 1000, compact = false }) {
 
   const poll = React.useCallback(async () => {
     try {
-      const response = await api.raw(`/live?since=${version.current}`)
+      if (!controller.current && typeof AbortController !== "undefined") controller.current = new AbortController()
+      const signal = controller.current ? controller.current.signal : undefined
+      if (signal && signal.aborted) return { ok: true, source: lastSource.current }
+      const response = await api.raw(`/live?since=${version.current}`, signal ? { signal } : undefined)
       const source = response.headers.get("X-Art98-Source") || "screenshot"
       lastSource.current = source
       failures.current = 0

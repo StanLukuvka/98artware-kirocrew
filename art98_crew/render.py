@@ -24,6 +24,7 @@ from . import (
     approvals,
     art98_api,
     captures,
+    combine,
     gates,
     gitcmd,
     history,
@@ -85,7 +86,8 @@ class RenderResult:
     path: str | None = None
     gif_path: str | None = None
     bytes: int = 0
-    seconds: float = 0.0
+    render_seconds: float = 0.0  # wall time of the render job, not the length of the video
+    video_seconds: float | None = None  # length of the recording itself (ffprobe), None if unknown
     replaced: bool = False
     commit: str | None = None
     branch: str | None = None
@@ -98,7 +100,8 @@ class RenderResult:
         data.pop("extra")
         for key in ("ok", "code", "message"):
             data.pop(key)
-        return {k: v for k, v in data.items() if v is not None or k in ("recording", "gif")}
+        keep = ("recording", "gif", "video_seconds")
+        return {k: v for k, v in data.items() if v is not None or k in keep}
 
 
 @dataclass
@@ -345,6 +348,22 @@ def _outcome_failure(
     return None
 
 
+def video_seconds(*files: Path | None) -> float | None:
+    """Return the length in seconds of the first file ffprobe can read, or None.
+
+    This is the recording's own length, read from the file; the render's wall time is another
+    number (`render_seconds`). None when ffprobe is missing or no file can be read.
+    """
+    for file in files:
+        if file is None or not file.is_file():
+            continue
+        try:
+            return round(combine.probe(file)["duration"], 1)
+        except (combine.CombineError, OSError, ValueError, KeyError):
+            continue
+    return None
+
+
 def _run_request(
     req: RenderRequest, cfg: Config, runner: ChildRunner, on_start: Callable[[int], None]
 ) -> RenderResult:
@@ -419,7 +438,8 @@ def _run_request(
         path=str(video) if video else None,
         gif_path=str(out_gif),
         bytes=out_gif.stat().st_size,
-        seconds=round(ms / 1000, 1),
+        render_seconds=round(ms / 1000, 1),
+        video_seconds=video_seconds(video, out_gif),
     )
 
 
@@ -491,6 +511,7 @@ def _run_in_turn(
     if not out_gif.is_file():
         out_gif = None  # a server render has a GIF only when ffmpeg made one
     stamp = datetime.now().astimezone().isoformat(timespec="seconds")
+    length = video_seconds(out_video, out_gif)
     for file in produced:
         sidecar = {
             "commit": head,
@@ -503,6 +524,7 @@ def _run_in_turn(
             "app_version": __version__,
             "time": stamp,
             "ms": ms,
+            "video_seconds": length,
             **({"renderer": remote.host_of(cfg)} if server else {}),
         }
         file.with_name(file.name + ".json").write_text(json.dumps(sidecar, indent=1))
@@ -513,6 +535,7 @@ def _run_in_turn(
             "ok": True,
             "recording": _ref(video) if video else None,
             "gif": _ref(out_gif) if out_gif else None,
+            "video_seconds": length,
             "message": "",
         }
     )
@@ -524,7 +547,8 @@ def _run_in_turn(
         path=str(video) if video else None,
         gif_path=str(out_gif) if out_gif else None,
         bytes=(video or out_gif).stat().st_size,
-        seconds=round(ms / 1000, 1),
+        render_seconds=round(ms / 1000, 1),
+        video_seconds=length,
         replaced=replaced,
         commit=head,
         branch=branch,

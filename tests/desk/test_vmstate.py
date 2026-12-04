@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from art98_crew import tools, vmstate
+from art98_crew import settings_check, tools, vmstate
 from art98_crew.config import Config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -98,7 +98,7 @@ def test_the_status_route_the_check_and_art98_status_agree_for_each_state(served
     served.backend.tc._desk = StubDesk(CASES[state])
     route_word, sentence, check, tool_word = answers(served)
     assert route_word == tool_word == state
-    assert check == sentence and sentence.startswith(
+    assert check == settings_check.one_sentence(sentence) and sentence.startswith(
         f"The VM is {state}" if state != "unknown" else "The VM state is unknown"
     )
 

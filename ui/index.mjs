@@ -6,9 +6,8 @@ import { firstProblem, needsSetup, noLiveDesktop, noLiveText, takeScenes } from 
 import { jobError, waitForJob } from "./lib/jobs.mjs"
 import { HelpLink } from "./lib/helplink.mjs"
 import { DOCS, directorChatOptions, docUrl, problemHelp, variationChatOptions } from "./lib/links.mjs"
-import { LiveView, STATUS_INTERVAL, usePolling } from "./lib/live.mjs"
+import { LiveView, STATUS_INTERVAL, isAbort, usePolling } from "./lib/live.mjs"
 import {
-  CompareDialog,
   Confirm,
   HistoryTab,
   RecordingsTab,
@@ -59,7 +58,6 @@ export default function Art98Page() {
   const [viewing, setViewing] = React.useState("")
   const [chosen, setChosen] = React.useState("")
   const [sceneFilter, setSceneFilter] = React.useState("")
-  const [comparing, setComparing] = React.useState(null)
   const [helping, setHelping] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const started = React.useRef(null)
@@ -78,6 +76,8 @@ export default function Art98Page() {
         if (!started.current) setJob(next.render || { running: false })
         return { ok: true }
       } catch (error) {
+        // A request the browser or Crew cancelled says nothing about the backend: keep the panes.
+        if (isAbort(error)) return { ok: true }
         const found = classify(error)
         setConnection(found)
         setStatusError(isDown(found) ? "" : areaText("Status", error))
@@ -258,12 +258,12 @@ export default function Art98Page() {
   } else if (tab === "history") {
     body = h(HistoryTab, {
       log: log.data,
+      project: pid,
       status,
       owner,
       onRevert: (commit) => setConfirm({ kind: "revert-commit", commit }),
       onPush: () => setConfirm({ kind: "push", branch: log.data && log.data.branch }),
       onWatch: watch,
-      onCompare: (older, newer) => setComparing({ older, newer }),
     })
   } else {
     body = h(SettingsTab, {
@@ -356,9 +356,6 @@ export default function Art98Page() {
           h("p", null, `Discard take ${confirm.take.take || confirm.take.branch}? Its saves and its recordings' scripts are removed from the scenes. This cannot be undone.`),
           h("p", null, "Recordings already made stay in the Recordings list."),
         )
-      : null,
-    comparing
-      ? h(CompareDialog, { project: pid, older: comparing.older, newer: comparing.newer, commits: log.data ? log.data.commits : [], onClose: () => setComparing(null) })
       : null,
     confirm && confirm.kind === "push"
       ? h(

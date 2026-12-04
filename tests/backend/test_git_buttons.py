@@ -223,6 +223,18 @@ def test_git_diff_returns_the_text_and_the_numbers_and_from_fork_ignores_a_moved
     assert forked["truncated"] is False and forked["project"] == pid
 
 
+def test_git_diff_between_two_commit_hashes_returns_what_the_second_added(served, project):
+    pid, path = project
+    first = gitcmd.head(path)
+    second = save(project, "b.py", "class B(Scene):\n    pass\n")
+    for a, b in ((first, second), (first[:7], second[:7])):
+        body = served.gateway.get(f"/git/diff?project={pid}&a={a}&b={b}").json()
+        assert "+class B(Scene):" in body["diff"]
+        assert [s["path"] for s in body["stat"]] == ["scenes/b.py"]
+    log = served.gateway.get(f"/git/log?project={pid}").json()
+    assert [c["commit"] for c in log["commits"]][:2] == [second, first]
+
+
 def test_git_diff_over_two_hundred_kilobytes_is_truncated_and_says_so(
     served, project, tool_context
 ):

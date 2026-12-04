@@ -615,8 +615,9 @@ export function RecordingsTab({ files, commits, takes, base, project, owner, bus
 
 // ---------------------------------------------------------------- History
 
-export function HistoryTab({ log, status, owner, onRevert, onPush, onWatch, onCompare }) {
+export function HistoryTab({ log, project, status, owner, onRevert, onPush, onWatch }) {
   const [picked, setPicked] = React.useState([])
+  const [pair, setPair] = React.useState(null)
   if (!log) {
     return h("p", null, "There is no history yet. ", h(HelpLink, { to: "scenes" }, "How scenes are kept"))
   }
@@ -632,7 +633,10 @@ export function HistoryTab({ log, status, owner, onRevert, onPush, onWatch, onCo
       h(
         Btn,
         {
-          onClick: () => onCompare(...orderPair(picked, log.commits)),
+          onClick: () => {
+            const [older, newer] = orderPair(picked, log.commits)
+            if (older && newer) setPair({ older, newer })
+          },
           disabled: picked.length !== 2,
           title: "Tick two commits, then compare their diff and their GIFs",
         },
@@ -640,6 +644,7 @@ export function HistoryTab({ log, status, owner, onRevert, onPush, onWatch, onCo
       ),
     ),
     owner === false ? h("p", { className: "a98-hint" }, "Revert and push are only for your own Crew session.") : null,
+    pair ? h(ComparePanel, { project, older: pair.older, newer: pair.newer, commits: log.commits, onClose: () => setPair(null) }) : null,
     ...groups.map((commit) =>
       h(
         "div",
@@ -694,8 +699,9 @@ const commitGif = (commit) => {
   return row ? row.gif : ""
 }
 
-// Two commits: their diff beside the GIF of each.
-export function CompareDialog({ project, older, newer, commits, onClose }) {
+// Two commits: their diff beside the GIF of each. It sits in the History tab, under the Compare
+// button, so the ticked commits stay ticked and nothing covers the page.
+export function ComparePanel({ project, older, newer, commits, onClose }) {
   const api = useApi()
   const loaded = useLoad(() => api.get(`/git/diff?project=${project}&a=${older}&b=${newer}`), [project, older, newer])
   const find = (hash) => (commits || []).find((c) => c.commit === hash)
@@ -709,8 +715,9 @@ export function CompareDialog({ project, older, newer, commits, onClose }) {
     )
   }
   return h(
-    Dialog,
-    { title: "Compare two commits", onClose, buttons: [{ label: "Close", onClick: onClose }] },
+    "fieldset",
+    { className: "a98-group a98-compare-group" },
+    h("legend", null, "Compare two commits"),
     loaded.error ? h(Notice, { kind: "error" }, errorText(loaded.error)) : null,
     h(
       "div",
@@ -718,9 +725,10 @@ export function CompareDialog({ project, older, newer, commits, onClose }) {
       h(
         "div",
         { className: "a98-compare-side" },
-        loaded.data ? h(DiffView, { text: loaded.data.diff, truncated: loaded.data.truncated, label: "Diff of the two commits" }) : h("p", null, "Loading"),
+        loaded.data ? h(DiffView, { text: loaded.data.diff, truncated: loaded.data.truncated, label: "Diff of the two commits" }) : loaded.error ? null : h("p", null, "Loading"),
       ),
       h("div", { className: "a98-compare-side" }, side(older, "Older"), side(newer, "Newer")),
     ),
+    h("p", { className: "a98-media-note" }, h(Btn, { onClick: onClose, title: "Close the comparison" }, "Close")),
   )
 }

@@ -879,7 +879,8 @@ register(
         "PC, needs the owner's Allow renders on this PC setting, may need their approval of this "
         "exact script (`not_approved`), and renders only saved work. By default it renders the "
         "main version; pass `take` to render a take. Output is filed under the commit it came "
-        "from. A long render answers `running` with a job id "
+        "from. The result's `video_seconds` is the recording's length; `render_seconds` is how "
+        "long the render took. A long render answers `running` with a job id "
         "after wait_s (default 90, at most 100); then call art98_status with wait_s.",
         {
             "type": "object",

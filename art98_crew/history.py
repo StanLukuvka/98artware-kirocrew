@@ -14,7 +14,7 @@ from . import paths
 FIELDS = (
     "t", "project", "commit", "branch", "scene_file", "scene", "section", "recording", "gif",
     "ok", "code", "message", "ms", "moved", "source", "art98", "requester", "target",
-    "template", "fields_digest",
+    "template", "fields_digest", "video_seconds",
 )  # fmt: skip
 
 

@@ -165,7 +165,9 @@ window as a prop, or art98 raises `UntrackedWindow`.
 2. `art98_render` with `animation` (the file name, such as `intro.py`). It needs the owner's
    **Allow renders on this PC** setting and may need their approval of that exact text
    (`not_approved` carries the digest to show them). It renders what was saved. A render of the
-   same commit, scene and section replaces its earlier files.
+   same commit, scene and section replaces its earlier files. The result's `video_seconds` is
+   the length of the recording itself; `render_seconds` is how long the render took. Give the
+   owner the video's length from `video_seconds` only (null means it is not known).
 3. If it answers `running`, call `art98_status` with `wait_s` to wait for the result.
 4. If it fails, the message ends with the file and line. Read the scene with `art98_read_scene`,
    fix it, save again (a new version), render again. At most three tries, then tell the owner.

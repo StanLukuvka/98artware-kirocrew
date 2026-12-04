@@ -692,9 +692,15 @@
 
 .a98-check-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 6px;
   overflow-wrap: anywhere;
+}
+
+.a98-check-row > details {
+  flex-basis: 100%;
+  margin-left: 22px;
 }
 
 .a98-restart {

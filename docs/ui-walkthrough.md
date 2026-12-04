@@ -33,7 +33,7 @@ React, so this list is the first look at the real drawing.
 | The setup checklist | Clear the token (Settings, **Clear vm_token**, Save) with an art98 checkout set: the live view is replaced by a numbered list with a mark, a sentence and a field for the setting. Optional items say so |
 | The backend banner | Stop the app's backend, or open the page with an old copy of the app: one red banner says the backend is not answering (or does not know the address) and what to do; the lists say "Waiting for the backend." It goes away by itself when the backend answers |
 | No local VM | Set `render_target` to `server` with a URL and an empty `art98_dir`: the live view says "Live view not available: renders go to the render server", Revert is off, the checklist asks only for the server |
-| The chat button | **Open chat with the Scene director** starts a new chat with `art98-director` |
+| The chat button | **Open chat with the Scene director** starts a new chat with `art98-director`, with an empty message box |
 | The side-panel tab | In a chat, open the side panel (Ctrl+\ or Cmd+\) and pick Artware98: tabs Live, Scene Scripts and History in a narrow column, with Revert above |
 
 ## Scene Scripts tab
@@ -88,8 +88,9 @@ for a second take of a scene (or let the Studio bot write some), then open Recor
 ## Compare (History tab)
 
 Each commit has a **Pick** box. Tick two (a third tick drops the oldest) and **Compare** turns on.
-It opens a dialog with the diff of the two commits on the left and the GIF of each on the right.
-**Close** (or Escape) leaves it.
+It opens a "Compare two commits" section at the top of the History tab, with the diff of the two
+commits on the left and the GIF of each on the right. The two ticks stay. **Close** removes the
+section.
 
 ## Settings tab
 
@@ -102,7 +103,9 @@ has its own width, and the form is at most 720 px wide. `vm_token` and `render_s
 write-only: the field says "set (type to replace)" and never shows a value, and **Clear** removes
 one. A text area edits `prompts.txt`. **Save** sends only what
 changed. **Check ...** under a group asks the saved settings whether they work (checkout found, VM
-running, render server answers) and prints one sentence each. When a setting
+running, render server answers) and answers in one sentence per group. When a group has more than
+one check (The VM and art98), a collapsed **Details** line under it, and its tooltip, give the
+answer of each check. When a setting
 needs a restart a yellow note and **Restart the backend** appear. Opened without your own session,
 every field is read-only and a line says why.
 
