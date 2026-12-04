@@ -14,7 +14,7 @@ const APPLY_NOTES = {
 const OPTION_LABELS = { render_target: { local: "local VM", server: "render server" } }
 
 // The width class of a field's control, by kind: a path or URL about 52 characters, host:port 22, a
-// number 9, a select as wide as its longest option, headers 60 characters by 3 rows.
+// number 9, a select as wide as its longest option, headers the full width of the group by 3 rows, no soft wrap.
 export function widthClass(field) {
   if (field.kind === "bool") return ""
   if (field.kind === "enum") return "a98-w-select"
@@ -109,10 +109,10 @@ function control(field, current, draft, readOnly, change) {
       disabled: readOnly,
       onChange: (v) => change(field.key, v),
     }
-    const box = field.kind === "headers" ? h(TextArea, { ...props, rows: 3 }) : h(Input, { ...props, type: "password" })
+    const box = field.kind === "headers" ? h(TextArea, { ...props, rows: 3, wrap: "off" }) : h(Input, { ...props, type: "password" })
     return h(
       "span",
-      { className: "a98-secret" },
+      { className: field.kind === "headers" ? "a98-secret a98-secret-wide" : "a98-secret" },
       box,
       set && !readOnly && !cleared ? h(Btn, { onClick: () => change(field.key, null) }, `Clear ${field.key}`) : null,
     )
@@ -249,7 +249,7 @@ export function SettingsTab({ settings, prompts, owner, version, onSaved, onResu
     h(
       Field,
       { label: "prompts.txt", hint: "One scene idea per line. Lines starting with # are ignored. At most 64 KB.", htmlFor: "a98-prompts" },
-      h(TextArea, { id: "a98-prompts", className: "a98-w-full", value: text === null ? "" : text, disabled: readOnly, onChange: setText }),
+      h(TextArea, { id: "a98-prompts", className: "a98-w-full", wrap: "off", value: text === null ? "" : text, disabled: readOnly, onChange: setText }),
     ),
     h(Btn, { onClick: save, disabled: readOnly || !dirty, primary: true }, "Save"),
     h(AboutLine, { version }),

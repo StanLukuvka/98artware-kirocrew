@@ -195,6 +195,12 @@
   resize: vertical;
 }
 
+/* One line per item (headers, prompts): never wrap softly, scroll sideways for a long line */
+.a98-textarea[wrap="off"] {
+  white-space: pre;
+  overflow-x: auto;
+}
+
 /* Widths by kind of field, so no box stretches across the column without a reason */
 .a98-w-path {
   width: 52ch;
@@ -217,8 +223,7 @@
 }
 
 .a98-w-text {
-  width: 60ch;
-  max-width: 100%;
+  width: 100%;
 }
 
 .a98-w-full {
@@ -679,6 +684,10 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 4px;
+}
+
+.a98-secret-wide {
+  align-self: stretch;
 }
 
 .a98-secret .a98-input {

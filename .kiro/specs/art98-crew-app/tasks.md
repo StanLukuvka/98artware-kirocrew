@@ -1880,6 +1880,8 @@ own. Design changes are under "Changed while building" in design.md (rows "Walkt
   `settings.mjs`); with two checks, each check's answer is under a collapsed Details line and in the tooltip.
 - US11 wording: the leftover row names `scenes/`, `states/` and `assets/` (`SCENE_DIRS`) and says files elsewhere
   in the checkout are left alone.
+- Settings textareas: the Render server headers box is the full width of its group and `prompts.txt` and the
+  headers box use `wrap="off"` (one visual line is one item, long lines scroll sideways); page test added.
 
 ---
 

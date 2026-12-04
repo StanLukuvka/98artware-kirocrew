@@ -2,6 +2,7 @@
 // a browser would only show at run time. It checks what the page draws and which calls it makes.
 import assert from "node:assert/strict"
 import test, { afterEach } from "node:test"
+import { readFileSync } from "node:fs"
 
 import { createFake, findAll, textOf } from "./fake_react.mjs"
 
@@ -1261,6 +1262,15 @@ test("each settings field has the width class of its kind, a plain label and its
   assert.match(widthOf("a98-prompts"), /a98-w-full/)
   const headers = root.all((n) => n.props && n.props.id === "a98-set-render_server_headers")[0]
   assert.equal(headers.props.rows, 3)
+  assert.equal(headers.props.wrap, "off", "one visual line is one header")
+  assert.equal(root.all((n) => n.props && n.props.id === "a98-prompts")[0].props.wrap, "off")
+  const css = readFileSync(new URL("../art98.css", import.meta.url), "utf8")
+  const secretClass = (id) => root.all((n) => n.tag === "span" && /a98-secret/.test(n.props.className || "") && (Array.isArray(n.children) ? n.children : [n.children]).some((m) => m && m.props && m.props.id === id))[0].props.className
+  assert.match(secretClass("a98-set-render_server_headers"), /a98-secret-wide/)
+  assert.doesNotMatch(secretClass("a98-set-vm_token"), /a98-secret-wide/)
+  assert.match(css, /\.a98-secret-wide\s*\{[^}]*align-self:\s*stretch/)
+  assert.match(css, /\.a98-w-text\s*\{[^}]*width:\s*100%/, "the headers box spans its group")
+  assert.match(css, /\.a98-textarea\[wrap="off"\]\s*\{[^}]*white-space:\s*pre;[^}]*overflow-x:\s*auto/)
   const labelOf = (id) => root.all((n) => n.tag === "label" && n.props.htmlFor === id)[0]
   for (const [id, plain, key] of [
     ["a98-set-art98_dir", "art98 checkout", "art98_dir"],

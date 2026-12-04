@@ -180,12 +180,13 @@ export function Input({ value, onChange, type = "text", id, disabled, placeholde
   })
 }
 
-export function TextArea({ value, onChange, id, disabled, rows = 8, ariaLabel, placeholder, className }) {
+export function TextArea({ value, onChange, id, disabled, rows = 8, ariaLabel, placeholder, className, wrap }) {
   return h("textarea", {
     className: cx("a98-input a98-textarea", className),
     id,
     value,
     rows,
+    wrap,
     placeholder,
     disabled,
     "aria-label": ariaLabel,
